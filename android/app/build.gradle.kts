@@ -57,3 +57,8 @@ kotlin {
 flutter {
     source = "../.."
 }
+
+dependencies {
+    // FileProvider: kumpa installer APK iliyopakuliwa (sasisho ndani ya app)
+    implementation("androidx.core:core:1.13.1")
+}

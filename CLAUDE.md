@@ -18,6 +18,7 @@ App ya Flutter kwa wamiliki wa hotspot tu (si wateja). Inaongea na `/api/v1/` ya
 - `lib/strings.dart` — tafsiri: ufunguo ni Kiswahili, `_en` ni Kiingereza
 - `lib/theme.dart`, `lib/format.dart`, `lib/widgets/common.dart`
 - `lib/screens/` — login, overview, sales, vouchers, routers, more (salio, vifurushi)
+- `lib/update/` — sasisho ndani ya app: kupakua APK (`installer_io.dart`), channel `tz.co.jamiitek.jamiilite/installer` kwenye `MainActivity.kt`, FileProvider `cache/updates/`
 
 ## ▶️ Commands
 ```
@@ -30,11 +31,15 @@ flutter build web --no-web-resources-cdn --dart-define=API_BASE=http://127.0.0.1
 - Mantiki yote iko backend; app inaonyesha tu, kwa sababu sheria ziwe moja.
 - Toleo jipya linatangazwa na `/api/v1/app/version/`, kwa sababu app haiko Play Store bado.
 - Ufunguo wa kusaini ukae Codemagic tu; bila `CM_KEYSTORE_PATH` release inasainiwa kwa debug.
+- APK na `app/latest.json` zinakaa Supabase Storage (Codemagic inazipakia kwa S3 keys, kundi la env `supabase`).
+- Sasisho bila package mpya ya Flutter: Kotlin ndogo + `androidx.core` FileProvider. Android inauliza mmiliki athibitishe (haiwezi kuwa kimya).
+- `min_version` ikiwa juu ya toleo lililosakinishwa, sasisho ni la lazima (karatasi haifungiki).
 
 ## ✅ Hali
-- Skrini zote za msingi zimekamilika; analyze na test zinapita.
+- Skrini zote za msingi na sasisho ndani ya app zimekamilika; analyze na test zinapita.
+- Bado haijajengwa kama APK (hakuna Android SDK hapa); Codemagic ndiyo itathibitisha Kotlin/Gradle.
 
 ## 🎯 Hatua zinazofuata
-1. Keystore Codemagic + build ya kwanza ya APK
-2. Ukurasa `/app/` kwenye website na mahali pa kuweka APK
+1. Keystore + kundi la env `supabase` Codemagic, kisha tag `v1.0.0` na kujaribu APK kwenye simu
+2. Jaribu sasisho: toleo `1.0.1` juu ya `1.0.0`
 3. Arifa (push) za mauzo mapya
