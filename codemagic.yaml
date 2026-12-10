@@ -1,0 +1,37 @@
+# Codemagic: inajenga APK ya Android iliyosainiwa.
+# Ufunguo (keystore) unapakiwa Codemagic › Team settings › Code signing identities
+# kwa jina "jamiilite_keystore"; haupo kwenye repo hii.
+workflows:
+  android-release:
+    name: Android APK (release)
+    instance_type: linux_x2
+    max_build_duration: 40
+    environment:
+      flutter: stable
+      java: 17
+      android_signing:
+        - jamiilite_keystore
+      vars:
+        API_BASE: https://wifi.jamiitek.co.tz
+    triggering:
+      events:
+        - tag
+      tag_patterns:
+        - pattern: "v*"
+    scripts:
+      - name: Pakua packages
+        script: flutter pub get
+      - name: Uchambuzi na majaribio
+        script: |
+          flutter analyze
+          flutter test
+      - name: Jenga APK
+        script: |
+          flutter build apk --release \
+            --build-number=$BUILD_NUMBER \
+            --dart-define=API_BASE=$API_BASE
+          cp build/app/outputs/flutter-apk/app-release.apk \
+            build/app/outputs/flutter-apk/jamiilite-5g.apk
+    artifacts:
+      - build/app/outputs/flutter-apk/jamiilite-5g.apk
+      - build/app/outputs/mapping/release/mapping.txt

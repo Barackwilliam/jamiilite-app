@@ -1,0 +1,84 @@
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'api.dart';
+import 'strings.dart';
+
+/// Hali ya app: token, mmiliki na lugha. Skrini zinaisikiliza kupitia AppScope.
+class Session extends ChangeNotifier {
+  Session({Api? api, FlutterSecureStorage? storage}) : api = api ?? Api(), _storage = storage ?? const FlutterSecureStorage();
+
+  final Api api;
+  final FlutterSecureStorage _storage;
+  Map<String, dynamic>? owner;
+  String lang = 'sw';
+  bool ready = false;
+
+  bool get signedIn => api.token != null;
+  String t(String sw) => tr(lang, sw);
+
+  Future<void> load() async {
+    try {
+      api.token = await _storage.read(key: 'token');
+    } catch (_) {
+      api.token = null;
+    }
+    final prefs = await SharedPreferences.getInstance();
+    lang = prefs.getString('lang') ?? 'sw';
+    _syncMessages();
+    ready = true;
+    notifyListeners();
+    if (signedIn) refreshOwner();
+  }
+
+  Future<void> signIn(String phone, String password) async {
+    final data = await api.post('auth/login/', {'phone': phone, 'password': password});
+    api.token = data['token'] as String;
+    owner = data['owner'] as Map<String, dynamic>?;
+    await _storage.write(key: 'token', value: api.token);
+    final ownerLang = owner?['language'] as String?;
+    if (ownerLang == 'en' || ownerLang == 'sw') await setLang(ownerLang!);
+    notifyListeners();
+  }
+
+  Future<void> refreshOwner() async {
+    try {
+      owner = await api.get('me/');
+      notifyListeners();
+    } on ApiException catch (e) {
+      if (e.unauthorized) await signOut(remote: false);
+    }
+  }
+
+  Future<void> signOut({bool remote = true}) async {
+    if (remote) {
+      try {
+        await api.post('auth/logout/');
+      } catch (_) {}
+    }
+    api.token = null;
+    owner = null;
+    await _storage.delete(key: 'token');
+    notifyListeners();
+  }
+
+  Future<void> setLang(String value) async {
+    lang = value;
+    _syncMessages();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('lang', value);
+    notifyListeners();
+  }
+
+  void _syncMessages() {
+    api.networkError = t('Hakuna mtandao. Angalia internet yako.');
+    api.genericError = t('Kuna tatizo. Jaribu tena.');
+  }
+}
+
+class AppScope extends InheritedNotifier<Session> {
+  const AppScope({super.key, required Session session, required super.child}) : super(notifier: session);
+
+  static Session of(BuildContext context) => context.dependOnInheritedWidgetOfExactType<AppScope>()!.notifier!;
+}
