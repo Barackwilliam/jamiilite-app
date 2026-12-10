@@ -1,6 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:package_info_plus/package_info_plus.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import 'screens/login.dart';
 import 'screens/more.dart';
@@ -10,6 +8,7 @@ import 'screens/sales.dart';
 import 'screens/vouchers.dart';
 import 'session.dart';
 import 'theme.dart';
+import 'update/update.dart';
 import 'widgets/common.dart';
 
 void main() {
@@ -57,55 +56,25 @@ class HomeShell extends StatefulWidget {
 
 class _HomeShellState extends State<HomeShell> {
   int _tab = 0;
-  bool _checkedVersion = false;
+
+  late final AppLifecycleListener _lifecycle;
 
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (!_checkedVersion) {
-      _checkedVersion = true;
-      _checkVersion();
-    }
+  void initState() {
+    super.initState();
+    // Sasisho: app ikifunguliwa na ikirudi mbele (si zaidi ya mara moja kila saa 6).
+    WidgetsBinding.instance.addPostFrameCallback((_) => _check());
+    _lifecycle = AppLifecycleListener(onResume: _check);
   }
 
-  /// Toleo jipya likiwa kwenye website, mmiliki anaambiwa apakue (app haiko Play Store bado).
-  Future<void> _checkVersion() async {
-    final s = AppScope.of(context);
-    try {
-      final info = await PackageInfo.fromPlatform();
-      final data = await s.api.get('app/version/');
-      final latest = '${data['latest_version'] ?? ''}';
-      final url = '${data['apk_url'] ?? ''}'.isNotEmpty ? '${data['apk_url']}' : '${data['download_page'] ?? ''}';
-      if (latest.isEmpty || !_newer(latest, info.version) || !mounted) return;
-      await showDialog<void>(
-        context: context,
-        builder: (context) => AlertDialog(
-          backgroundColor: Brand.surface,
-          title: Text(s.t('Toleo jipya la app')),
-          content: Text('${s.t('Kuna toleo jipya lenye maboresho. Pakua ulisakinishe.')}\n\n$latest'),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(context), child: Text(s.t('Baadaye'))),
-            FilledButton(
-              onPressed: () {
-                Navigator.pop(context);
-                launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
-              },
-              child: Text(s.t('Pakua sasa')),
-            ),
-          ],
-        ),
-      );
-    } catch (_) {}
+  void _check() {
+    if (mounted) checkForUpdate(context, AppScope.of(context));
   }
 
-  static bool _newer(String a, String b) {
-    List<int> parts(String v) => v.split('+').first.split('.').map((x) => int.tryParse(x) ?? 0).toList();
-    final x = parts(a), y = parts(b);
-    for (var i = 0; i < 3; i++) {
-      final p = i < x.length ? x[i] : 0, q = i < y.length ? y[i] : 0;
-      if (p != q) return p > q;
-    }
-    return false;
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
   }
 
   @override

@@ -17,9 +17,16 @@ flutter analyze && flutter test
 ```
 Bila `API_BASE`, app inatumia `https://wifi.jamiitek.co.tz`.
 
-## Kujenga APK (Codemagic)
+## Kutoa toleo jipya (Codemagic)
+Mara moja tu:
 1. Pakia keystore Codemagic › Team settings › Code signing identities, jina `jamiilite_keystore`.
-2. Ongeza toleo kwenye `pubspec.yaml`, kisha push tag `vX.Y.Z`. Codemagic inajenga `jamiilite-5g.apk`.
-3. Weka APK mahali pa kupakua na sasisha `JAMIILITE_APP_VERSION` / `JAMIILITE_APP_APK_URL` kwenye Render. App inamwambia mmiliki apakue toleo jipya.
+2. Tengeneza kundi la env `supabase` (secure): `SUPABASE_PROJECT_REF`, `SUPABASE_STORAGE_BUCKET`, `SUPABASE_S3_REGION`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` (S3 keys za Supabase Storage, zile zile za Render).
+
+Kila toleo:
+1. Ongeza `version:` kwenye `pubspec.yaml` (mfano `1.0.1+2`), merge kwenda `main`.
+2. Push tag `v1.0.1`. Codemagic inajenga, inapakia APK na `app/latest.json` Supabase.
+3. Ndani ya dakika 5, `wifi.jamiitek.co.tz/app/` inaonyesha toleo jipya na app zilizosakinishwa zinamwonyesha mmiliki "Sasisha sasa".
+
+Kulazimisha sasisho: weka `APP_MIN_VERSION` kwenye kundi la env kabla ya build.
 
 Keystore isipotee: bila hiyo, matoleo mapya hayataweza kusakinishwa juu ya ya zamani.
