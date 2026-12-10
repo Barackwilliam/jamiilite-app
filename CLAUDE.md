@@ -9,6 +9,7 @@ App ya Flutter kwa wamiliki wa hotspot tu (si wateja). Inaongea na `/api/v1/` ya
 - Flutter stable (3.50+), Dart 3; Material iko kwenye package `material_ui`
 - Packages: http, flutter_secure_storage (token), shared_preferences (lugha), url_launcher, share_plus, path_provider, package_info_plus, intl
 - Fonts: Sora (vichwa), Inter (maandishi) ndani ya `assets/fonts`
+- Logo: `assets/brand/logo.webp` (widget `BrandLogo` kwenye `lib/widgets/ui.dart`); icon ya launcher (adaptive, navy `#020830`) na splash zinatoka logo hiyo hiyo
 - Build: Codemagic (`codemagic.yaml`), APK iliyosainiwa; Android tu
 
 ## 📁 Muundo

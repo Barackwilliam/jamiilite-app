@@ -5,6 +5,7 @@ import '../api.dart';
 import '../session.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import '../widgets/ui.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -51,30 +52,14 @@ class _LoginScreenState extends State<LoginScreen> {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(24, 20, 24, 32),
             children: [
-              Row(children: [
-                const Spacer(),
-                _LangPill(lang: s.lang, onChanged: s.setLang),
-              ]),
+              Row(
+                children: [
+                  const Spacer(),
+                  _LangPill(lang: s.lang, onChanged: s.setLang),
+                ],
+              ),
               const SizedBox(height: 36),
-              Center(
-                child: Container(
-                  width: 88,
-                  height: 88,
-                  decoration: BoxDecoration(
-                    gradient: Brand.grad,
-                    borderRadius: BorderRadius.circular(26),
-                    boxShadow: [BoxShadow(color: Brand.orange.withValues(alpha: .5), blurRadius: 40, spreadRadius: -6)],
-                  ),
-                  child: const Icon(Icons.wifi_rounded, size: 46, color: Color(0xFF2A1702)),
-                ),
-              ),
-              const SizedBox(height: 18),
-              Center(
-                child: Text.rich(TextSpan(children: [
-                  TextSpan(text: 'JamiiLite ', style: headline.copyWith(fontSize: 26)),
-                  TextSpan(text: '5G', style: headline.copyWith(fontSize: 26, color: Brand.orange)),
-                ])),
-              ),
+              const Center(child: BrandLogo(size: 148)),
               const SizedBox(height: 34),
               Text(s.t('Karibu tena'), style: headline.copyWith(fontSize: 28)),
               const SizedBox(height: 6),
@@ -137,16 +122,22 @@ class _LangPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Widget chip(String code) => GestureDetector(
-          onTap: () => onChanged(code),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-            decoration: BoxDecoration(color: lang == code ? Colors.white.withValues(alpha: .14) : Colors.transparent, borderRadius: BorderRadius.circular(99)),
-            child: Text(code.toUpperCase(), style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12, color: lang == code ? Brand.orange : Brand.muted)),
-          ),
-        );
+      onTap: () => onChanged(code),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+        decoration: BoxDecoration(color: lang == code ? Colors.white.withValues(alpha: .14) : Colors.transparent, borderRadius: BorderRadius.circular(99)),
+        child: Text(
+          code.toUpperCase(),
+          style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12, color: lang == code ? Brand.orange : Brand.muted),
+        ),
+      ),
+    );
     return Container(
       padding: const EdgeInsets.all(3),
-      decoration: BoxDecoration(borderRadius: BorderRadius.circular(99), border: Border.all(color: Brand.line)),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(99),
+        border: Border.all(color: Brand.line),
+      ),
       child: Row(mainAxisSize: MainAxisSize.min, children: [chip('en'), chip('sw')]),
     );
   }

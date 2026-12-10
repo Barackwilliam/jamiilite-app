@@ -30,20 +30,14 @@ class Api {
 
   Uri _uri(String path, [Map<String, String>? query]) => Uri.parse('$apiBase/api/v1/$path').replace(queryParameters: query);
 
-  Map<String, String> get _headers => {
-        'Accept': 'application/json',
-        'Content-Type': 'application/json',
-        if (token != null) 'Authorization': 'Token $token',
-      };
+  Map<String, String> get _headers => {'Accept': 'application/json', 'Content-Type': 'application/json', if (token != null) 'Authorization': 'Token $token'};
 
-  Future<Map<String, dynamic>> get(String path, [Map<String, String>? query]) =>
-      _send(() => _http.get(_uri(path, query), headers: _headers));
+  Future<Map<String, dynamic>> get(String path, [Map<String, String>? query]) => _send(() => _http.get(_uri(path, query), headers: _headers));
 
   Future<Map<String, dynamic>> post(String path, [Map<String, dynamic>? body]) =>
       _send(() => _http.post(_uri(path), headers: _headers, body: jsonEncode(body ?? {})));
 
-  Future<Map<String, dynamic>> patch(String path, Map<String, dynamic> body) =>
-      _send(() => _http.patch(_uri(path), headers: _headers, body: jsonEncode(body)));
+  Future<Map<String, dynamic>> patch(String path, Map<String, dynamic> body) => _send(() => _http.patch(_uri(path), headers: _headers, body: jsonEncode(body)));
 
   /// PDF ya vocha (bytes), kwa token.
   Future<List<int>> download(String url) async {

@@ -27,14 +27,15 @@ class Glass extends StatelessWidget {
           colors: [Colors.white.withValues(alpha: .075), Colors.white.withValues(alpha: .02)],
         ),
         border: Border.all(color: Colors.white.withValues(alpha: .09)),
-        boxShadow: [
-          if (glow != null) BoxShadow(color: glow!.withValues(alpha: .22), blurRadius: 40, spreadRadius: -12, offset: const Offset(0, 18)),
-        ],
+        boxShadow: [if (glow != null) BoxShadow(color: glow!.withValues(alpha: .22), blurRadius: 40, spreadRadius: -12, offset: const Offset(0, 18))],
       ),
       child: child,
     );
     if (onTap == null) return box;
-    return Material(color: Colors.transparent, child: InkWell(borderRadius: BorderRadius.circular(radius), onTap: onTap, child: box));
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(borderRadius: BorderRadius.circular(radius), onTap: onTap, child: box),
+    );
   }
 }
 
@@ -81,26 +82,46 @@ class _LivePillState extends State<LivePill> with SingleTickerProviderStateMixin
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.fromLTRB(9, 6, 12, 6),
-      decoration: BoxDecoration(color: widget.color.withValues(alpha: .12), borderRadius: BorderRadius.circular(99), border: Border.all(color: widget.color.withValues(alpha: .3))),
-      child: Row(mainAxisSize: MainAxisSize.min, children: [
-        SizedBox(
-          width: 14,
-          height: 14,
-          child: AnimatedBuilder(
-            animation: _c,
-            builder: (_, _) => Stack(alignment: Alignment.center, children: [
-              Container(
-                width: 6 + 8 * _c.value,
-                height: 6 + 8 * _c.value,
-                decoration: BoxDecoration(shape: BoxShape.circle, color: widget.color.withValues(alpha: .45 * (1 - _c.value))),
+      decoration: BoxDecoration(
+        color: widget.color.withValues(alpha: .12),
+        borderRadius: BorderRadius.circular(99),
+        border: Border.all(color: widget.color.withValues(alpha: .3)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SizedBox(
+            width: 14,
+            height: 14,
+            child: AnimatedBuilder(
+              animation: _c,
+              builder: (_, _) => Stack(
+                alignment: Alignment.center,
+                children: [
+                  Container(
+                    width: 6 + 8 * _c.value,
+                    height: 6 + 8 * _c.value,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: widget.color.withValues(alpha: .45 * (1 - _c.value)),
+                    ),
+                  ),
+                  Container(
+                    width: 7,
+                    height: 7,
+                    decoration: BoxDecoration(shape: BoxShape.circle, color: widget.color),
+                  ),
+                ],
               ),
-              Container(width: 7, height: 7, decoration: BoxDecoration(shape: BoxShape.circle, color: widget.color)),
-            ]),
+            ),
           ),
-        ),
-        const SizedBox(width: 6),
-        Text(widget.label, style: TextStyle(color: widget.color, fontWeight: FontWeight.w700, fontSize: 12.5)),
-      ]),
+          const SizedBox(width: 6),
+          Text(
+            widget.label,
+            style: TextStyle(color: widget.color, fontWeight: FontWeight.w700, fontSize: 12.5),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -119,18 +140,32 @@ class AreaChart extends StatelessWidget {
       tween: Tween(begin: 0, end: 1),
       duration: const Duration(milliseconds: 1100),
       curve: Curves.easeOutCubic,
-      builder: (_, t, _) => Column(children: [
-        SizedBox(height: height, width: double.infinity, child: CustomPaint(painter: _AreaPainter(values, t))),
-        const SizedBox(height: 10),
-        Row(children: [
-          for (var i = 0; i < labels.length; i++)
-            Expanded(
-              child: Text(labels[i],
-                  textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 11.5, color: i == labels.length - 1 ? Brand.orange : Brand.muted, fontWeight: i == labels.length - 1 ? FontWeight.w700 : FontWeight.w500)),
-            ),
-        ]),
-      ]),
+      builder: (_, t, _) => Column(
+        children: [
+          SizedBox(
+            height: height,
+            width: double.infinity,
+            child: CustomPaint(painter: _AreaPainter(values, t)),
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              for (var i = 0; i < labels.length; i++)
+                Expanded(
+                  child: Text(
+                    labels[i],
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      color: i == labels.length - 1 ? Brand.orange : Brand.muted,
+                      fontWeight: i == labels.length - 1 ? FontWeight.w700 : FontWeight.w500,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }
@@ -146,9 +181,7 @@ class _AreaPainter extends CustomPainter {
     if (values.isEmpty) return;
     final maxV = math.max(1, values.fold<num>(0, (a, b) => math.max(a, b))).toDouble();
     final step = size.width / values.length;
-    final pts = [
-      for (var i = 0; i < values.length; i++) Offset(step * (i + .5), size.height - 8 - (size.height - 24) * (values[i] / maxV) * t),
-    ];
+    final pts = [for (var i = 0; i < values.length; i++) Offset(step * (i + .5), size.height - 8 - (size.height - 24) * (values[i] / maxV) * t)];
     final grid = Paint()
       ..color = Colors.white.withValues(alpha: .06)
       ..strokeWidth = 1;
@@ -169,8 +202,11 @@ class _AreaPainter extends CustomPainter {
     canvas.drawPath(
       fill,
       Paint()
-        ..shader = LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Brand.orange.withValues(alpha: .38), Brand.orange.withValues(alpha: 0)])
-            .createShader(Offset.zero & size),
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Brand.orange.withValues(alpha: .38), Brand.orange.withValues(alpha: 0)],
+        ).createShader(Offset.zero & size),
     );
     canvas.drawPath(
       line,
@@ -204,11 +240,11 @@ class Notice extends StatelessWidget {
   final VoidCallback? onClose;
 
   static (Color, IconData) style(NoticeKind kind) => switch (kind) {
-        NoticeKind.error => (const Color(0xFFFF6B6B), Icons.error_rounded),
-        NoticeKind.offline => (Brand.yellow, Icons.cloud_off_rounded),
-        NoticeKind.success => (Brand.green, Icons.check_circle_rounded),
-        NoticeKind.info => (Brand.cyan, Icons.info_rounded),
-      };
+    NoticeKind.error => (const Color(0xFFFF6B6B), Icons.error_rounded),
+    NoticeKind.offline => (Brand.yellow, Icons.cloud_off_rounded),
+    NoticeKind.success => (Brand.green, Icons.check_circle_rounded),
+    NoticeKind.info => (Brand.cyan, Icons.info_rounded),
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -221,32 +257,49 @@ class Notice extends StatelessWidget {
         border: Border.all(color: color.withValues(alpha: .45)),
         boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .35), blurRadius: 24, offset: const Offset(0, 10))],
       ),
-      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Container(
-          width: 36,
-          height: 36,
-          decoration: BoxDecoration(color: color.withValues(alpha: .18), borderRadius: BorderRadius.circular(11)),
-          child: Icon(icon, color: color, size: 21),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(title, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14.5, color: Brand.text)),
-            if (message != null) ...[
-              const SizedBox(height: 3),
-              Text(message!, style: const TextStyle(color: Color(0xFFB9C4D8), fontSize: 13, height: 1.35)),
-            ],
-            if (action != null) ...[
-              const SizedBox(height: 8),
-              GestureDetector(
-                onTap: onAction,
-                child: Text(action!, style: TextStyle(color: color, fontWeight: FontWeight.w700, fontSize: 13.5)),
-              ),
-            ],
-          ]),
-        ),
-        if (onClose != null) IconButton(visualDensity: VisualDensity.compact, onPressed: onClose, icon: const Icon(Icons.close_rounded, size: 18, color: Brand.muted)),
-      ]),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(color: color.withValues(alpha: .18), borderRadius: BorderRadius.circular(11)),
+            child: Icon(icon, color: color, size: 21),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14.5, color: Brand.text),
+                ),
+                if (message != null) ...[
+                  const SizedBox(height: 3),
+                  Text(message!, style: const TextStyle(color: Color(0xFFB9C4D8), fontSize: 13, height: 1.35)),
+                ],
+                if (action != null) ...[
+                  const SizedBox(height: 8),
+                  GestureDetector(
+                    onTap: onAction,
+                    child: Text(
+                      action!,
+                      style: TextStyle(color: color, fontWeight: FontWeight.w700, fontSize: 13.5),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          if (onClose != null)
+            IconButton(
+              visualDensity: VisualDensity.compact,
+              onPressed: onClose,
+              icon: const Icon(Icons.close_rounded, size: 18, color: Brand.muted),
+            ),
+        ],
+      ),
     );
   }
 }
@@ -264,7 +317,10 @@ void showNotice(BuildContext context, NoticeKind kind, String title, {String? me
         tween: Tween(begin: -1, end: 0),
         duration: const Duration(milliseconds: 380),
         curve: Curves.easeOutBack,
-        builder: (_, v, child) => Transform.translate(offset: Offset(0, 80 * v), child: Opacity(opacity: (1 + v).clamp(0, 1), child: child)),
+        builder: (_, v, child) => Transform.translate(
+          offset: Offset(0, 80 * v),
+          child: Opacity(opacity: (1 + v).clamp(0, 1), child: child),
+        ),
         child: Material(
           color: Colors.transparent,
           child: Notice(kind: kind, title: title, message: message, action: action, onAction: onAction, onClose: () => entry.remove()),
@@ -335,20 +391,31 @@ class QuickAction extends StatelessWidget {
       onTap: onTap,
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 6),
-        child: Column(children: [
-          Container(
-            width: 56,
-            height: 56,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(18),
-              gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [color.withValues(alpha: .28), color.withValues(alpha: .1)]),
-              border: Border.all(color: color.withValues(alpha: .35)),
+        child: Column(
+          children: [
+            Container(
+              width: 56,
+              height: 56,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(18),
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [color.withValues(alpha: .28), color.withValues(alpha: .1)],
+                ),
+                border: Border.all(color: color.withValues(alpha: .35)),
+              ),
+              child: Icon(icon, color: color, size: 26),
             ),
-            child: Icon(icon, color: color, size: 26),
-          ),
-          const SizedBox(height: 8),
-          Text(label, textAlign: TextAlign.center, maxLines: 2, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, height: 1.2)),
-        ]),
+            const SizedBox(height: 8),
+            Text(
+              label,
+              textAlign: TextAlign.center,
+              maxLines: 2,
+              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, height: 1.2),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -366,14 +433,49 @@ class SectionHead extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(4, 24, 4, 12),
-      child: Row(children: [
-        Expanded(child: Text(title, style: headline.copyWith(fontSize: 17))),
-        if (action != null)
-          GestureDetector(
-            onTap: onAction,
-            child: Text(action!, style: const TextStyle(color: Brand.orange, fontWeight: FontWeight.w700, fontSize: 13)),
-          ),
-      ]),
+      child: Row(
+        children: [
+          Expanded(child: Text(title, style: headline.copyWith(fontSize: 17))),
+          if (action != null)
+            GestureDetector(
+              onTap: onAction,
+              child: Text(
+                action!,
+                style: const TextStyle(color: Brand.orange, fontWeight: FontWeight.w700, fontSize: 13),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Logo rasmi ya JamiiLite 5G (`assets/brand/logo.webp`), na mng'ao wa bluu kwa nyuma.
+class BrandLogo extends StatelessWidget {
+  const BrandLogo({super.key, this.size = 64, this.glow = true});
+
+  final double size;
+  final bool glow;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(size * .22),
+        boxShadow: glow
+            ? [
+                BoxShadow(
+                  color: const Color(0xFF1E6BFF).withValues(alpha: .45),
+                  blurRadius: size * .45,
+                  spreadRadius: -size * .08,
+                  offset: Offset(0, size * .1),
+                ),
+              ]
+            : null,
+      ),
+      child: Image.asset('assets/brand/logo.webp', width: size, height: size, filterQuality: FilterQuality.medium, semanticLabel: 'JamiiLite 5G'),
     );
   }
 }

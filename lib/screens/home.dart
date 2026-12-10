@@ -54,25 +54,22 @@ class HomeScreen extends StatelessWidget {
           physics: const AlwaysScrollableScrollPhysics(),
           children: [
             // Kichwa
-            Row(children: [
-              Container(
-                width: 46,
-                height: 46,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(gradient: Brand.grad, borderRadius: BorderRadius.circular(15)),
-                child: Text(name.isEmpty ? '?' : name.characters.first.toUpperCase(), style: headline.copyWith(fontSize: 20, color: const Color(0xFF2A1702))),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(_greeting(s), style: const TextStyle(color: Brand.muted, fontSize: 13)),
-                  Text(name, style: headline.copyWith(fontSize: 19), overflow: TextOverflow.ellipsis),
-                ]),
-              ),
-              offlineSince == null
-                  ? LivePill(label: s.t('Moja kwa moja'))
-                  : LivePill(label: s.t('Offline'), color: Brand.yellow),
-            ]),
+            Row(
+              children: [
+                const BrandLogo(size: 46, glow: false),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(_greeting(s), style: const TextStyle(color: Brand.muted, fontSize: 13)),
+                      Text(name, style: headline.copyWith(fontSize: 19), overflow: TextOverflow.ellipsis),
+                    ],
+                  ),
+                ),
+                offlineSince == null ? LivePill(label: s.t('Moja kwa moja')) : LivePill(label: s.t('Offline'), color: Brand.yellow),
+              ],
+            ),
             if (offlineSince != null) ...[
               const SizedBox(height: 14),
               Notice(
@@ -87,60 +84,90 @@ class HomeScreen extends StatelessWidget {
             ],
             const SizedBox(height: 16),
             // Salio
-            _BalanceCard(s: s, balance: o['balance'] as num, today: sum['today_amount'] as num, todayCount: sum['today_count'] as num, onWithdraw: () => onOpenTab(4), onVouchers: () => onOpenTab(2)),
+            _BalanceCard(
+              s: s,
+              balance: o['balance'] as num,
+              today: sum['today_amount'] as num,
+              todayCount: sum['today_count'] as num,
+              onWithdraw: () => onOpenTab(4),
+              onVouchers: () => onOpenTab(2),
+            ),
             const SizedBox(height: 14),
             // Mapato ya wiki
             Glass(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Row(children: [
-                  Expanded(
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(s.t('Mapato siku 7'), style: const TextStyle(color: Brand.muted, fontSize: 13)),
-                      const SizedBox(height: 2),
-                      CountUp(value: weekTotal, prefix: 'Tsh ', style: headline.copyWith(fontSize: 22)),
-                    ]),
-                  ),
-                  if (change != null)
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                      decoration: BoxDecoration(
-                        color: (change >= 0 ? Brand.green : Brand.red).withValues(alpha: .14),
-                        borderRadius: BorderRadius.circular(99),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(s.t('Mapato siku 7'), style: const TextStyle(color: Brand.muted, fontSize: 13)),
+                            const SizedBox(height: 2),
+                            CountUp(value: weekTotal, prefix: 'Tsh ', style: headline.copyWith(fontSize: 22)),
+                          ],
+                        ),
                       ),
-                      child: Text('${change >= 0 ? '▲' : '▼'} ${change.abs()}%',
-                          style: TextStyle(color: change >= 0 ? Brand.green : Brand.red, fontWeight: FontWeight.w700, fontSize: 12.5)),
-                    ),
-                ]),
-                const SizedBox(height: 16),
-                AreaChart(
-                  values: [for (final w in week) w['amount'] as num],
-                  labels: [for (final w in week) dayLabel('${w['date']}', s.lang)],
-                ),
-              ]),
+                      if (change != null)
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                          decoration: BoxDecoration(
+                            color: (change >= 0 ? Brand.green : Brand.red).withValues(alpha: .14),
+                            borderRadius: BorderRadius.circular(99),
+                          ),
+                          child: Text(
+                            '${change >= 0 ? '▲' : '▼'} ${change.abs()}%',
+                            style: TextStyle(color: change >= 0 ? Brand.green : Brand.red, fontWeight: FontWeight.w700, fontSize: 12.5),
+                          ),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  AreaChart(values: [for (final w in week) w['amount'] as num], labels: [for (final w in week) dayLabel('${w['date']}', s.lang)]),
+                ],
+              ),
             ),
             const SizedBox(height: 14),
             // Takwimu
-            Row(children: [
-              Expanded(child: _Stat(icon: Icons.people_alt_rounded, color: Brand.cyan, label: s.t('Wateja online'), value: '${o['clients_online']}')),
-              const SizedBox(width: 12),
-              Expanded(
-                child: _Stat(
-                  icon: Icons.router_rounded,
-                  color: (o['routers_online'] as num) < (o['routers_total'] as num) ? Brand.yellow : Brand.green,
-                  label: s.t('Routers'),
-                  value: '${o['routers_online']}/${o['routers_total']}',
+            Row(
+              children: [
+                Expanded(
+                  child: _Stat(icon: Icons.people_alt_rounded, color: Brand.cyan, label: s.t('Wateja online'), value: '${o['clients_online']}'),
                 ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(child: _Stat(icon: Icons.calendar_month_rounded, color: Brand.orange, label: s.t('Mwezi huu'), value: _short(sum['month_amount'] as num))),
-            ]),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: _Stat(
+                    icon: Icons.router_rounded,
+                    color: (o['routers_online'] as num) < (o['routers_total'] as num) ? Brand.yellow : Brand.green,
+                    label: s.t('Routers'),
+                    value: '${o['routers_online']}/${o['routers_total']}',
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: _Stat(icon: Icons.calendar_month_rounded, color: Brand.orange, label: s.t('Mwezi huu'), value: _short(sum['month_amount'] as num)),
+                ),
+              ],
+            ),
             SectionHead(s.t('Hatua za haraka')),
-            Row(children: [
-              Expanded(child: QuickAction(icon: Icons.confirmation_number_rounded, label: s.t('Tengeneza vocha'), color: Brand.orange, onTap: () => onOpenTab(2))),
-              Expanded(child: QuickAction(icon: Icons.add_link_rounded, label: s.t('Ongeza router'), color: Brand.cyan, onTap: () => onOpenTab(3))),
-              Expanded(child: QuickAction(icon: Icons.account_balance_wallet_rounded, label: s.t('Toa pesa'), color: Brand.green, onTap: () => onOpenTab(4))),
-              Expanded(child: QuickAction(icon: Icons.inventory_2_rounded, label: s.t('Vifurushi'), color: const Color(0xFFB18CFF), onTap: () => onOpenTab(4))),
-            ]),
+            Row(
+              children: [
+                Expanded(
+                  child: QuickAction(icon: Icons.confirmation_number_rounded, label: s.t('Tengeneza vocha'), color: Brand.orange, onTap: () => onOpenTab(2)),
+                ),
+                Expanded(
+                  child: QuickAction(icon: Icons.add_link_rounded, label: s.t('Ongeza router'), color: Brand.cyan, onTap: () => onOpenTab(3)),
+                ),
+                Expanded(
+                  child: QuickAction(icon: Icons.account_balance_wallet_rounded, label: s.t('Toa pesa'), color: Brand.green, onTap: () => onOpenTab(4)),
+                ),
+                Expanded(
+                  child: QuickAction(icon: Icons.inventory_2_rounded, label: s.t('Vifurushi'), color: const Color(0xFFB18CFF), onTap: () => onOpenTab(4)),
+                ),
+              ],
+            ),
             SectionHead(s.t('Routers zako'), action: s.t('Zote'), onAction: () => onOpenTab(3)),
             SizedBox(
               height: 128,
@@ -155,9 +182,9 @@ class HomeScreen extends StatelessWidget {
             Glass(
               child: d.events.isEmpty
                   ? EmptyState(icon: Icons.bolt_rounded, title: s.t('Hakuna matukio bado'))
-                  : Column(children: [
-                      for (var i = 0; i < d.events.length && i < 5; i++) EventTile(event: d.events[i], last: i == 4 || i == d.events.length - 1),
-                    ]),
+                  : Column(
+                      children: [for (var i = 0; i < d.events.length && i < 5; i++) EventTile(event: d.events[i], last: i == 4 || i == d.events.length - 1)],
+                    ),
             ),
           ],
         );
@@ -169,7 +196,14 @@ class HomeScreen extends StatelessWidget {
 }
 
 class _BalanceCard extends StatelessWidget {
-  const _BalanceCard({required this.s, required this.balance, required this.today, required this.todayCount, required this.onWithdraw, required this.onVouchers});
+  const _BalanceCard({
+    required this.s,
+    required this.balance,
+    required this.today,
+    required this.todayCount,
+    required this.onWithdraw,
+    required this.onVouchers,
+  });
 
   final Session s;
   final num balance;
@@ -189,44 +223,68 @@ class _BalanceCard extends StatelessWidget {
         border: Border.all(color: Colors.white.withValues(alpha: .12)),
         boxShadow: [BoxShadow(color: Brand.orange.withValues(alpha: .18), blurRadius: 50, spreadRadius: -16, offset: const Offset(0, 24))],
       ),
-      child: Stack(clipBehavior: Clip.none, children: [
-        Positioned(
-          right: -70,
-          top: -90,
-          child: Container(
-            width: 230,
-            height: 230,
-            decoration: BoxDecoration(shape: BoxShape.circle, gradient: RadialGradient(colors: [Brand.orange.withValues(alpha: .32), Brand.orange.withValues(alpha: 0)])),
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Positioned(
+            right: -70,
+            top: -90,
+            child: Container(
+              width: 230,
+              height: 230,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: RadialGradient(colors: [Brand.orange.withValues(alpha: .32), Brand.orange.withValues(alpha: 0)]),
+              ),
+            ),
           ),
-        ),
-        Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(children: [
-            const Icon(Icons.shield_rounded, size: 15, color: Brand.green),
-            const SizedBox(width: 6),
-            Text(s.t('Salio unaloweza kutoa'), style: const TextStyle(color: Color(0xFFB9C4D8), fontSize: 13)),
-          ]),
-          const SizedBox(height: 8),
-          CountUp(value: balance, prefix: 'Tsh ', style: headline.copyWith(fontSize: 34, color: Colors.white)),
-          const SizedBox(height: 10),
-          Row(children: [
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-              decoration: BoxDecoration(color: Brand.green.withValues(alpha: .16), borderRadius: BorderRadius.circular(99)),
-              child: Text('+${tsh(today)} ${s.t('leo')}', style: const TextStyle(color: Brand.green, fontWeight: FontWeight.w700, fontSize: 12.5)),
-            ),
-            const SizedBox(width: 8),
-            Text('$todayCount ${s.t('vifurushi')}', style: const TextStyle(color: Color(0xFFB9C4D8), fontSize: 12.5)),
-          ]),
-          const SizedBox(height: 20),
-          Row(children: [
-            Expanded(
-              child: _PillButton(label: s.t('Toa pesa'), icon: Icons.north_east_rounded, filled: true, onTap: onWithdraw),
-            ),
-            const SizedBox(width: 10),
-            Expanded(child: _PillButton(label: s.t('Vocha'), icon: Icons.confirmation_number_outlined, onTap: onVouchers)),
-          ]),
-        ]),
-      ]),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  const Icon(Icons.shield_rounded, size: 15, color: Brand.green),
+                  const SizedBox(width: 6),
+                  Text(s.t('Salio unaloweza kutoa'), style: const TextStyle(color: Color(0xFFB9C4D8), fontSize: 13)),
+                ],
+              ),
+              const SizedBox(height: 8),
+              CountUp(
+                value: balance,
+                prefix: 'Tsh ',
+                style: headline.copyWith(fontSize: 34, color: Colors.white),
+              ),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                    decoration: BoxDecoration(color: Brand.green.withValues(alpha: .16), borderRadius: BorderRadius.circular(99)),
+                    child: Text(
+                      '+${tsh(today)} ${s.t('leo')}',
+                      style: const TextStyle(color: Brand.green, fontWeight: FontWeight.w700, fontSize: 12.5),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Text('$todayCount ${s.t('vifurushi')}', style: const TextStyle(color: Color(0xFFB9C4D8), fontSize: 12.5)),
+                ],
+              ),
+              const SizedBox(height: 20),
+              Row(
+                children: [
+                  Expanded(
+                    child: _PillButton(label: s.t('Toa pesa'), icon: Icons.north_east_rounded, filled: true, onTap: onWithdraw),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: _PillButton(label: s.t('Vocha'), icon: Icons.confirmation_number_outlined, onTap: onVouchers),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }
@@ -254,11 +312,17 @@ class _PillButton extends StatelessWidget {
             borderRadius: BorderRadius.circular(99),
             border: filled ? null : Border.all(color: Colors.white.withValues(alpha: .14)),
           ),
-          child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-            Icon(icon, size: 18, color: filled ? const Color(0xFF2A1702) : Colors.white),
-            const SizedBox(width: 6),
-            Text(label, style: TextStyle(fontWeight: FontWeight.w800, color: filled ? const Color(0xFF2A1702) : Colors.white)),
-          ]),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon, size: 18, color: filled ? const Color(0xFF2A1702) : Colors.white),
+              const SizedBox(width: 6),
+              Text(
+                label,
+                style: TextStyle(fontWeight: FontWeight.w800, color: filled ? const Color(0xFF2A1702) : Colors.white),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -278,13 +342,21 @@ class _Stat extends StatelessWidget {
     return Glass(
       padding: const EdgeInsets.all(14),
       radius: 20,
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Icon(icon, color: color, size: 20),
-        const SizedBox(height: 10),
-        Text(value, style: headline.copyWith(fontSize: 19)),
-        const SizedBox(height: 2),
-        Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Brand.muted, fontSize: 11.5)),
-      ]),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, color: color, size: 20),
+          const SizedBox(height: 10),
+          Text(value, style: headline.copyWith(fontSize: 19)),
+          const SizedBox(height: 2),
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(color: Brand.muted, fontSize: 11.5),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -304,31 +376,57 @@ class _RouterCard extends StatelessWidget {
       child: Glass(
         padding: const EdgeInsets.all(14),
         radius: 20,
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(children: [
-            Expanded(child: Text('${r['name']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14.5))),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-              decoration: BoxDecoration(color: color.withValues(alpha: .15), borderRadius: BorderRadius.circular(99)),
-              child: Text(online ? s.t('Hewani') : s.t('Imezimika'), style: TextStyle(color: color, fontSize: 11, fontWeight: FontWeight.w700)),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    '${r['name']}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14.5),
+                  ),
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  decoration: BoxDecoration(color: color.withValues(alpha: .15), borderRadius: BorderRadius.circular(99)),
+                  child: Text(
+                    online ? s.t('Hewani') : s.t('Imezimika'),
+                    style: TextStyle(color: color, fontSize: 11, fontWeight: FontWeight.w700),
+                  ),
+                ),
+              ],
             ),
-          ]),
-          const SizedBox(height: 2),
-          Text('${r['location'] ?? ''}', style: const TextStyle(color: Brand.muted, fontSize: 12)),
-          const Spacer(),
-          Row(children: [
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('${r['clients_online']}', style: headline.copyWith(fontSize: 17)),
-                Text(s.t('wateja'), style: const TextStyle(color: Brand.muted, fontSize: 11)),
-              ]),
+            const SizedBox(height: 2),
+            Text('${r['location'] ?? ''}', style: const TextStyle(color: Brand.muted, fontSize: 12)),
+            const Spacer(),
+            Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('${r['clients_online']}', style: headline.copyWith(fontSize: 17)),
+                      Text(s.t('wateja'), style: const TextStyle(color: Brand.muted, fontSize: 11)),
+                    ],
+                  ),
+                ),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(number(r['today_amount'] as num), style: headline.copyWith(fontSize: 17, color: Brand.yellow)),
+                    Text(
+                      online ? s.t('leo (Tsh)') : '${s.t('mwisho')} ${shortTime(r['last_seen_at'] as String?)}',
+                      style: const TextStyle(color: Brand.muted, fontSize: 11),
+                    ),
+                  ],
+                ),
+              ],
             ),
-            Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-              Text(number(r['today_amount'] as num), style: headline.copyWith(fontSize: 17, color: Brand.yellow)),
-              Text(online ? s.t('leo (Tsh)') : '${s.t('mwisho')} ${shortTime(r['last_seen_at'] as String?)}', style: const TextStyle(color: Brand.muted, fontSize: 11)),
-            ]),
-          ]),
-        ]),
+          ],
+        ),
       ),
     );
   }

@@ -18,16 +18,16 @@ class MoreScreen extends StatelessWidget {
     final owner = s.owner ?? {};
     final sub = (owner['subscription'] as Map?) ?? {};
     Widget item(IconData icon, String label, VoidCallback onTap, {Color color = Brand.cyan, Widget? trailing}) => ListTile(
-          leading: Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(color: color.withValues(alpha: .12), borderRadius: BorderRadius.circular(12)),
-            child: Icon(icon, color: color, size: 21),
-          ),
-          title: Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),
-          trailing: trailing ?? const Icon(Icons.chevron_right_rounded, color: Brand.muted),
-          onTap: onTap,
-        );
+      leading: Container(
+        width: 40,
+        height: 40,
+        decoration: BoxDecoration(color: color.withValues(alpha: .12), borderRadius: BorderRadius.circular(12)),
+        child: Icon(icon, color: color, size: 21),
+      ),
+      title: Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),
+      trailing: trailing ?? const Icon(Icons.chevron_right_rounded, color: Brand.muted),
+      onTap: onTap,
+    );
     void open(Widget screen) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));
     return ListView(
       padding: const EdgeInsets.fromLTRB(18, 8, 18, 28),
@@ -35,52 +35,78 @@ class MoreScreen extends StatelessWidget {
         Text(s.t('Zaidi'), style: headline.copyWith(fontSize: 22)),
         const SizedBox(height: 14),
         Panel(
-          child: Row(children: [
-            Container(
-              width: 52,
-              height: 52,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(gradient: Brand.grad, borderRadius: BorderRadius.circular(16)),
-              child: Text('${owner['business_name'] ?? '?'}'.characters.first.toUpperCase(), style: headline.copyWith(fontSize: 22, color: const Color(0xFF2A1702))),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('${owner['business_name'] ?? ''}', style: headline.copyWith(fontSize: 17)),
-                const SizedBox(height: 2),
-                Text(phoneDisplay(owner['phone'] as String?), style: const TextStyle(color: Brand.muted)),
-              ]),
-            ),
-          ]),
+          child: Row(
+            children: [
+              Container(
+                width: 52,
+                height: 52,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(gradient: Brand.grad, borderRadius: BorderRadius.circular(16)),
+                child: Text(
+                  '${owner['business_name'] ?? '?'}'.characters.first.toUpperCase(),
+                  style: headline.copyWith(fontSize: 22, color: const Color(0xFF2A1702)),
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('${owner['business_name'] ?? ''}', style: headline.copyWith(fontSize: 17)),
+                    const SizedBox(height: 2),
+                    Text(phoneDisplay(owner['phone'] as String?), style: const TextStyle(color: Brand.muted)),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
         const SizedBox(height: 12),
         Panel(
           padding: const EdgeInsets.symmetric(vertical: 6),
-          child: Column(children: [
-            item(Icons.account_balance_wallet_rounded, s.t('Salio'), () => open(const WalletScreen()), color: Brand.orange),
-            item(Icons.inventory_2_rounded, s.t('Vifurushi'), () => open(const PackagesScreen())),
-            item(
-              Icons.workspace_premium_rounded,
-              s.t('Usajili'),
-              () => launchUrl(Uri.parse('$apiBase/dashboard/usajili/'), mode: LaunchMode.externalApplication),
-              color: sub['state'] == 'expired' ? Brand.red : Brand.green,
-              trailing: Text(sub['state'] == 'expired' ? s.t('Usajili umeisha') : '${sub['days_left'] ?? ''} ${s.t('siku zimebaki')}',
-                  style: TextStyle(color: sub['state'] == 'expired' ? Brand.red : Brand.muted, fontSize: 13)),
-            ),
-          ]),
+          child: Column(
+            children: [
+              item(Icons.account_balance_wallet_rounded, s.t('Salio'), () => open(const WalletScreen()), color: Brand.orange),
+              item(Icons.inventory_2_rounded, s.t('Vifurushi'), () => open(const PackagesScreen())),
+              item(
+                Icons.workspace_premium_rounded,
+                s.t('Usajili'),
+                () => launchUrl(Uri.parse('$apiBase/dashboard/usajili/'), mode: LaunchMode.externalApplication),
+                color: sub['state'] == 'expired' ? Brand.red : Brand.green,
+                trailing: Text(
+                  sub['state'] == 'expired' ? s.t('Usajili umeisha') : '${sub['days_left'] ?? ''} ${s.t('siku zimebaki')}',
+                  style: TextStyle(color: sub['state'] == 'expired' ? Brand.red : Brand.muted, fontSize: 13),
+                ),
+              ),
+            ],
+          ),
         ),
         const SizedBox(height: 12),
         Panel(
           padding: const EdgeInsets.symmetric(vertical: 6),
-          child: Column(children: [
-            item(Icons.menu_book_rounded, s.t('Mwongozo wa kuunganisha (PDF)'),
-                () => launchUrl(Uri.parse('${owner['guide_pdf_url'] ?? '$apiBase/mwongozo/'}'), mode: LaunchMode.externalApplication)),
-            if ('${owner['whatsapp_number'] ?? ''}'.isNotEmpty)
-              item(Icons.chat_rounded, s.t('Msaada kwa WhatsApp'), () => launchUrl(Uri.parse('https://wa.me/${owner['whatsapp_number']}'), mode: LaunchMode.externalApplication),
-                  color: Brand.green),
-            item(Icons.public_rounded, s.t('Fungua website'), () => launchUrl(Uri.parse('$apiBase/dashboard/'), mode: LaunchMode.externalApplication)),
-            item(Icons.translate_rounded, s.t('Lugha'), () {}, trailing: LangPill(lang: s.lang, onChanged: s.setLang)),
-          ]),
+          child: Column(
+            children: [
+              item(
+                Icons.menu_book_rounded,
+                s.t('Mwongozo wa kuunganisha (PDF)'),
+                () => launchUrl(Uri.parse('${owner['guide_pdf_url'] ?? '$apiBase/mwongozo/'}'), mode: LaunchMode.externalApplication),
+              ),
+              if ('${owner['whatsapp_number'] ?? ''}'.isNotEmpty)
+                item(
+                  Icons.chat_rounded,
+                  s.t('Msaada kwa WhatsApp'),
+                  () => launchUrl(Uri.parse('https://wa.me/${owner['whatsapp_number']}'), mode: LaunchMode.externalApplication),
+                  color: Brand.green,
+                ),
+              item(Icons.public_rounded, s.t('Fungua website'), () => launchUrl(Uri.parse('$apiBase/dashboard/'), mode: LaunchMode.externalApplication)),
+              item(
+                Icons.translate_rounded,
+                s.t('Lugha'),
+                () {},
+                trailing: LangPill(lang: s.lang, onChanged: s.setLang),
+              ),
+            ],
+          ),
         ),
         const SizedBox(height: 12),
         Panel(
@@ -157,55 +183,84 @@ class _WalletScreenState extends State<WalletScreen> {
           children: [
             Panel(
               highlight: true,
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(s.t('Salio'), style: const TextStyle(color: Brand.muted)),
-                moneyText(w['balance'] as num, size: 32, color: Brand.yellow),
-                const SizedBox(height: 4),
-                Text('${s.t('Kiasi cha chini')}: ${tsh(w['min_withdrawal'] as num)}', style: const TextStyle(color: Brand.muted, fontSize: 13)),
-              ]),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(s.t('Salio'), style: const TextStyle(color: Brand.muted)),
+                  moneyText(w['balance'] as num, size: 32, color: Brand.yellow),
+                  const SizedBox(height: 4),
+                  Text('${s.t('Kiasi cha chini')}: ${tsh(w['min_withdrawal'] as num)}', style: const TextStyle(color: Brand.muted, fontSize: 13)),
+                ],
+              ),
             ),
             SectionTitle(s.t('Toa pesa')),
             Panel(
-              child: Column(children: [
-                TextField(
-                  controller: _amount,
-                  keyboardType: TextInputType.number,
-                  decoration: InputDecoration(labelText: s.t('Kiasi (Tsh)'), errorText: _errors['amount'], prefixText: 'Tsh '),
-                ),
-                const SizedBox(height: 12),
-                TextField(controller: _phone, keyboardType: TextInputType.phone, decoration: InputDecoration(labelText: s.t('Tuma kwenda namba'), errorText: _errors['phone'])),
-                if (_errors['detail'] != null) Padding(padding: const EdgeInsets.only(top: 10), child: Text(_errors['detail']!, style: const TextStyle(color: Brand.red))),
-                const SizedBox(height: 16),
-                PrimaryButton(label: s.t('Omba kutoa pesa'), busy: _busy, icon: Icons.north_east_rounded, onPressed: () => _withdraw(s)),
-              ]),
+              child: Column(
+                children: [
+                  TextField(
+                    controller: _amount,
+                    keyboardType: TextInputType.number,
+                    decoration: InputDecoration(labelText: s.t('Kiasi (Tsh)'), errorText: _errors['amount'], prefixText: 'Tsh '),
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: _phone,
+                    keyboardType: TextInputType.phone,
+                    decoration: InputDecoration(labelText: s.t('Tuma kwenda namba'), errorText: _errors['phone']),
+                  ),
+                  if (_errors['detail'] != null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 10),
+                      child: Text(_errors['detail']!, style: const TextStyle(color: Brand.red)),
+                    ),
+                  const SizedBox(height: 16),
+                  PrimaryButton(label: s.t('Omba kutoa pesa'), busy: _busy, icon: Icons.north_east_rounded, onPressed: () => _withdraw(s)),
+                ],
+              ),
             ),
             if ((w['withdrawals'] as List).isNotEmpty) ...[
               SectionTitle(s.t('Maombi ya kutoa')),
               Panel(
                 padding: const EdgeInsets.symmetric(vertical: 6),
-                child: Column(children: [
-                  for (final x in w['withdrawals'] as List)
-                    ListTile(
-                      title: Text(tsh((x as Map)['amount'] as num), style: const TextStyle(fontWeight: FontWeight.w600)),
-                      subtitle: Text('${phoneDisplay(x['phone'] as String?)} · ${shortTime(x['created_at'] as String?)}', style: const TextStyle(color: Brand.muted, fontSize: 12.5)),
-                      trailing: Text('${x['status_label']}', style: TextStyle(color: x['status'] == 'paid' ? Brand.green : (x['status'] == 'rejected' ? Brand.red : Brand.orange))),
-                    ),
-                ]),
+                child: Column(
+                  children: [
+                    for (final x in w['withdrawals'] as List)
+                      ListTile(
+                        title: Text(tsh((x as Map)['amount'] as num), style: const TextStyle(fontWeight: FontWeight.w600)),
+                        subtitle: Text(
+                          '${phoneDisplay(x['phone'] as String?)} · ${shortTime(x['created_at'] as String?)}',
+                          style: const TextStyle(color: Brand.muted, fontSize: 12.5),
+                        ),
+                        trailing: Text(
+                          '${x['status_label']}',
+                          style: TextStyle(color: x['status'] == 'paid' ? Brand.green : (x['status'] == 'rejected' ? Brand.red : Brand.orange)),
+                        ),
+                      ),
+                  ],
+                ),
               ),
             ],
             SectionTitle(s.t('Rekodi za salio')),
             Panel(
               padding: const EdgeInsets.symmetric(vertical: 6),
-              child: Column(children: [
-                for (final e in w['ledger'] as List)
-                  ListTile(
-                    dense: true,
-                    title: Text('${(e as Map)['description'].toString().isEmpty ? e['kind_label'] : e['description']}', maxLines: 1, overflow: TextOverflow.ellipsis),
-                    subtitle: Text(shortTime(e['created_at'] as String?), style: const TextStyle(color: Brand.muted, fontSize: 12)),
-                    trailing: Text('${(e['amount'] as num) >= 0 ? '+' : ''}${number(e['amount'] as num)}',
-                        style: headline.copyWith(fontSize: 14, color: (e['amount'] as num) >= 0 ? Brand.green : Brand.text)),
-                  ),
-              ]),
+              child: Column(
+                children: [
+                  for (final e in w['ledger'] as List)
+                    ListTile(
+                      dense: true,
+                      title: Text(
+                        '${(e as Map)['description'].toString().isEmpty ? e['kind_label'] : e['description']}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      subtitle: Text(shortTime(e['created_at'] as String?), style: const TextStyle(color: Brand.muted, fontSize: 12)),
+                      trailing: Text(
+                        '${(e['amount'] as num) >= 0 ? '+' : ''}${number(e['amount'] as num)}',
+                        style: headline.copyWith(fontSize: 14, color: (e['amount'] as num) >= 0 ? Brand.green : Brand.text),
+                      ),
+                    ),
+                ],
+              ),
             ),
           ],
         ),
@@ -242,7 +297,12 @@ class _PackagesScreenState extends State<PackagesScreen> {
     final s = AppScope.of(context);
     return _Page(
       title: s.t('Vifurushi'),
-      fab: FloatingActionButton(onPressed: () => _edit(s), backgroundColor: Brand.orange, foregroundColor: const Color(0xFF2A1702), child: const Icon(Icons.add_rounded)),
+      fab: FloatingActionButton(
+        onPressed: () => _edit(s),
+        backgroundColor: Brand.orange,
+        foregroundColor: const Color(0xFF2A1702),
+        child: const Icon(Icons.add_rounded),
+      ),
       child: Loader<Map<String, dynamic>>(
         key: _loader,
         load: () => s.api.get('packages/'),
@@ -269,27 +329,37 @@ class _PackagesScreenState extends State<PackagesScreen> {
               for (final p in items) ...[
                 Panel(
                   onTap: () => _edit(s, p),
-                  child: Row(children: [
-                    Expanded(
-                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text('${(p as Map)['name']}', style: headline.copyWith(fontSize: 16)),
-                        const SizedBox(height: 4),
-                        Text(
-                          [
-                            '${p['duration_label']}',
-                            if ('${p['rate_limit']}'.isNotEmpty) '${p['rate_limit']}',
-                            '${p['sold_30_days'] ?? 0} ${s.t('mauzo siku 30')}',
-                          ].join(' · '),
-                          style: const TextStyle(color: Brand.muted, fontSize: 13),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('${(p as Map)['name']}', style: headline.copyWith(fontSize: 16)),
+                            const SizedBox(height: 4),
+                            Text(
+                              [
+                                '${p['duration_label']}',
+                                if ('${p['rate_limit']}'.isNotEmpty) '${p['rate_limit']}',
+                                '${p['sold_30_days'] ?? 0} ${s.t('mauzo siku 30')}',
+                              ].join(' · '),
+                              style: const TextStyle(color: Brand.muted, fontSize: 13),
+                            ),
+                          ],
                         ),
-                      ]),
-                    ),
-                    Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                      moneyText(p['price'] as num, size: 16, color: p['is_active'] == true ? Brand.yellow : Brand.muted),
-                      Text(p['is_active'] == true ? s.t('Kinauzwa') : s.t('Kimesimamishwa'),
-                          style: TextStyle(fontSize: 12, color: p['is_active'] == true ? Brand.green : Brand.muted)),
-                    ]),
-                  ]),
+                      ),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          moneyText(p['price'] as num, size: 16, color: p['is_active'] == true ? Brand.yellow : Brand.muted),
+                          Text(
+                            p['is_active'] == true ? s.t('Kinauzwa') : s.t('Kimesimamishwa'),
+                            style: TextStyle(fontSize: 12, color: p['is_active'] == true ? Brand.green : Brand.muted),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
                 const SizedBox(height: 10),
               ],
@@ -377,56 +447,80 @@ class _PackageSheetState extends State<_PackageSheet> {
   Widget build(BuildContext context) {
     final s = widget.s;
     Widget chip(String label, bool on, VoidCallback tap) => ChoiceChip(
-          label: Text(label),
-          selected: on,
-          onSelected: (_) => tap(),
-          selectedColor: Brand.orange.withValues(alpha: .2),
-          labelStyle: TextStyle(color: on ? Brand.orange : Brand.text, fontWeight: FontWeight.w600),
-          side: BorderSide(color: on ? Brand.orange : Brand.line),
-          showCheckmark: false,
-        );
+      label: Text(label),
+      selected: on,
+      onSelected: (_) => tap(),
+      selectedColor: Brand.orange.withValues(alpha: .2),
+      labelStyle: TextStyle(color: on ? Brand.orange : Brand.text, fontWeight: FontWeight.w600),
+      side: BorderSide(color: on ? Brand.orange : Brand.line),
+      showCheckmark: false,
+    );
     return Padding(
       padding: EdgeInsets.fromLTRB(20, 18, 20, 20 + MediaQuery.of(context).viewInsets.bottom),
       child: SingleChildScrollView(
-        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text(widget.package == null ? s.t('Ongeza kifurushi') : '${widget.package!['name']}', style: headline.copyWith(fontSize: 20)),
-          const SizedBox(height: 16),
-          TextField(controller: _name, decoration: InputDecoration(labelText: s.t('Jina la kifurushi'), hintText: 'Siku 1', errorText: _errors['name'])),
-          const SizedBox(height: 12),
-          TextField(controller: _price, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: s.t('Bei (Tsh)'), errorText: _errors['price'])),
-          const SizedBox(height: 14),
-          Text(s.t('Muda'), style: const TextStyle(color: Brand.muted)),
-          const SizedBox(height: 8),
-          Row(children: [
-            SizedBox(
-              width: 80,
-              child: TextField(controller: _value, keyboardType: TextInputType.number, textAlign: TextAlign.center, decoration: InputDecoration(errorText: _errors['duration_value'])),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(widget.package == null ? s.t('Ongeza kifurushi') : '${widget.package!['name']}', style: headline.copyWith(fontSize: 20)),
+            const SizedBox(height: 16),
+            TextField(
+              controller: _name,
+              decoration: InputDecoration(labelText: s.t('Jina la kifurushi'), hintText: 'Siku 1', errorText: _errors['name']),
             ),
-            const SizedBox(width: 10),
-            Expanded(child: Wrap(spacing: 6, runSpacing: 6, children: [for (final (u, l) in _units) chip(s.t(l), _unit == u, () => setState(() => _unit = u))])),
-          ]),
-          const SizedBox(height: 14),
-          Text(s.t('Kasi'), style: const TextStyle(color: Brand.muted)),
-          const SizedBox(height: 8),
-          Wrap(spacing: 6, runSpacing: 6, children: [for (final (v, l) in _speeds) chip(s.t(l), _speed == v, () => setState(() => _speed = v))]),
-          const SizedBox(height: 14),
-          Row(children: [
-            Expanded(child: Text(s.t('Simu kwa vocha'), style: const TextStyle(color: Brand.muted))),
-            IconButton(onPressed: _phones > 1 ? () => setState(() => _phones--) : null, icon: const Icon(Icons.remove_circle_outline)),
-            Text('$_phones', style: headline.copyWith(fontSize: 18)),
-            IconButton(onPressed: _phones < 10 ? () => setState(() => _phones++) : null, icon: const Icon(Icons.add_circle_outline)),
-          ]),
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            value: _active,
-            activeThumbColor: Brand.orange,
-            onChanged: (v) => setState(() => _active = v),
-            title: Text(s.t('Kinauzwa')),
-          ),
-          if (_errors['detail'] != null) Text(_errors['detail']!, style: const TextStyle(color: Brand.red)),
-          const SizedBox(height: 12),
-          PrimaryButton(label: s.t('Hifadhi'), busy: _busy, onPressed: _save),
-        ]),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _price,
+              keyboardType: TextInputType.number,
+              decoration: InputDecoration(labelText: s.t('Bei (Tsh)'), errorText: _errors['price']),
+            ),
+            const SizedBox(height: 14),
+            Text(s.t('Muda'), style: const TextStyle(color: Brand.muted)),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                SizedBox(
+                  width: 80,
+                  child: TextField(
+                    controller: _value,
+                    keyboardType: TextInputType.number,
+                    textAlign: TextAlign.center,
+                    decoration: InputDecoration(errorText: _errors['duration_value']),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Wrap(spacing: 6, runSpacing: 6, children: [for (final (u, l) in _units) chip(s.t(l), _unit == u, () => setState(() => _unit = u))]),
+                ),
+              ],
+            ),
+            const SizedBox(height: 14),
+            Text(s.t('Kasi'), style: const TextStyle(color: Brand.muted)),
+            const SizedBox(height: 8),
+            Wrap(spacing: 6, runSpacing: 6, children: [for (final (v, l) in _speeds) chip(s.t(l), _speed == v, () => setState(() => _speed = v))]),
+            const SizedBox(height: 14),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(s.t('Simu kwa vocha'), style: const TextStyle(color: Brand.muted)),
+                ),
+                IconButton(onPressed: _phones > 1 ? () => setState(() => _phones--) : null, icon: const Icon(Icons.remove_circle_outline)),
+                Text('$_phones', style: headline.copyWith(fontSize: 18)),
+                IconButton(onPressed: _phones < 10 ? () => setState(() => _phones++) : null, icon: const Icon(Icons.add_circle_outline)),
+              ],
+            ),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              value: _active,
+              activeThumbColor: Brand.orange,
+              onChanged: (v) => setState(() => _active = v),
+              title: Text(s.t('Kinauzwa')),
+            ),
+            if (_errors['detail'] != null) Text(_errors['detail']!, style: const TextStyle(color: Brand.red)),
+            const SizedBox(height: 12),
+            PrimaryButton(label: s.t('Hifadhi'), busy: _busy, onPressed: _save),
+          ],
+        ),
       ),
     );
   }

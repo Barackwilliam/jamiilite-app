@@ -55,7 +55,13 @@ class _SalesScreenState extends State<SalesScreen> {
     final s = AppScope.of(context);
     if (_summary == null && _loading) return const Center(child: CircularProgressIndicator(color: Brand.orange));
     if (_summary == null) {
-      return Center(child: EmptyState(icon: Icons.wifi_off_rounded, title: _error ?? '', action: OutlinedButton(onPressed: () => _more(reset: true), child: Text(s.t('Jaribu tena')))));
+      return Center(
+        child: EmptyState(
+          icon: Icons.wifi_off_rounded,
+          title: _error ?? '',
+          action: OutlinedButton(onPressed: () => _more(reset: true), child: Text(s.t('Jaribu tena'))),
+        ),
+      );
     }
     final sum = _summary!;
     return RefreshIndicator(
@@ -67,33 +73,41 @@ class _SalesScreenState extends State<SalesScreen> {
         children: [
           Text(s.t('Mauzo'), style: headline.copyWith(fontSize: 22)),
           const SizedBox(height: 14),
-          Row(children: [
-            for (final p in [('Leo', 'today'), ('Siku 7', 'week'), ('Siku 30', 'month')]) ...[
-              Expanded(
-                child: Panel(
-                  padding: const EdgeInsets.all(14),
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(s.t(p.$1), style: const TextStyle(color: Brand.muted, fontSize: 12.5)),
-                    const SizedBox(height: 4),
-                    FittedBox(child: Text(number(sum['${p.$2}_amount'] as num), style: headline.copyWith(fontSize: 17))),
-                    Text('${number(sum['${p.$2}_count'] as num)} ${s.t('vifurushi')}', style: const TextStyle(color: Brand.muted, fontSize: 11.5)),
-                  ]),
+          Row(
+            children: [
+              for (final p in [('Leo', 'today'), ('Siku 7', 'week'), ('Siku 30', 'month')]) ...[
+                Expanded(
+                  child: Panel(
+                    padding: const EdgeInsets.all(14),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(s.t(p.$1), style: const TextStyle(color: Brand.muted, fontSize: 12.5)),
+                        const SizedBox(height: 4),
+                        FittedBox(child: Text(number(sum['${p.$2}_amount'] as num), style: headline.copyWith(fontSize: 17))),
+                        Text('${number(sum['${p.$2}_count'] as num)} ${s.t('vifurushi')}', style: const TextStyle(color: Brand.muted, fontSize: 11.5)),
+                      ],
+                    ),
+                  ),
                 ),
-              ),
-              if (p.$2 != 'month') const SizedBox(width: 10),
+                if (p.$2 != 'month') const SizedBox(width: 10),
+              ],
             ],
-          ]),
+          ),
           SectionTitle(s.t('Malipo ya karibuni')),
           if (_items.isEmpty)
-            Panel(child: EmptyState(icon: Icons.receipt_long_rounded, title: s.t('Bado hakuna mauzo'), text: s.t('Mauzo yataonekana hapa mteja akilipa.')))
+            Panel(
+              child: EmptyState(icon: Icons.receipt_long_rounded, title: s.t('Bado hakuna mauzo'), text: s.t('Mauzo yataonekana hapa mteja akilipa.')),
+            )
           else
-            Panel(padding: const EdgeInsets.symmetric(vertical: 6), child: Column(children: [for (final sale in _items) SaleTile(sale: sale as Map)])),
+            Panel(
+              padding: const EdgeInsets.symmetric(vertical: 6),
+              child: Column(children: [for (final sale in _items) SaleTile(sale: sale as Map)]),
+            ),
           if (_page < _pages) ...[
             const SizedBox(height: 14),
             Center(
-              child: _loading
-                  ? const CircularProgressIndicator(color: Brand.orange)
-                  : OutlinedButton(onPressed: _more, child: Text(s.t('Pakia zaidi'))),
+              child: _loading ? const CircularProgressIndicator(color: Brand.orange) : OutlinedButton(onPressed: _more, child: Text(s.t('Pakia zaidi'))),
             ),
           ],
         ],

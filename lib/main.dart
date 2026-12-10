@@ -32,12 +32,7 @@ class JamiiLiteApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return AppScope(
       session: session,
-      child: MaterialApp(
-        title: 'JamiiLite 5G',
-        debugShowCheckedModeBanner: false,
-        theme: buildTheme(),
-        home: const _Root(),
-      ),
+      child: MaterialApp(title: 'JamiiLite 5G', debugShowCheckedModeBanner: false, theme: buildTheme(), home: const _Root()),
     );
   }
 }
@@ -48,7 +43,22 @@ class _Root extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = AppScope.of(context);
-    if (!s.ready) return const Scaffold(body: NightBackground(child: Center(child: CircularProgressIndicator(color: Brand.orange))));
+    if (!s.ready) {
+      return const Scaffold(
+        body: NightBackground(
+          child: Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                BrandLogo(size: 140),
+                SizedBox(height: 28),
+                SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4, color: Brand.orange)),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
     if (s.signedIn && (showcaseScreen == 'lock' || showcaseScreen == 'pin')) {
       return LockScreen(onUnlock: () {}, startWithPin: showcaseScreen == 'pin');
     }
@@ -77,9 +87,13 @@ class _HomeShellState extends State<HomeShell> {
       Future.delayed(const Duration(milliseconds: 1500), () {
         if (!mounted) return;
         final s = AppScope.of(context);
-        showNotice(context, NoticeKind.error, s.t('Imeshindikana kutoa pesa'),
-            message: s.t('Kiasi cha chini cha kutoa ni Tsh 5,000. Salio lako linatosha, badilisha kiasi kisha jaribu tena.'),
-            action: s.t('Badilisha kiasi'));
+        showNotice(
+          context,
+          NoticeKind.error,
+          s.t('Imeshindikana kutoa pesa'),
+          message: s.t('Kiasi cha chini cha kutoa ni Tsh 5,000. Salio lako linatosha, badilisha kiasi kisha jaribu tena.'),
+          action: s.t('Badilisha kiasi'),
+        );
       });
     }
     _lifecycle = AppLifecycleListener(onResume: _check);
@@ -114,7 +128,12 @@ class _HomeShellState extends State<HomeShell> {
     ];
     return Scaffold(
       extendBody: true,
-      body: NightBackground(child: SafeArea(bottom: false, child: IndexedStack(index: _tab, children: pages))),
+      body: NightBackground(
+        child: SafeArea(
+          bottom: false,
+          child: IndexedStack(index: _tab, children: pages),
+        ),
+      ),
       bottomNavigationBar: SafeArea(
         minimum: const EdgeInsets.fromLTRB(14, 0, 14, 12),
         child: Container(
@@ -125,26 +144,37 @@ class _HomeShellState extends State<HomeShell> {
             border: Border.all(color: Colors.white.withValues(alpha: .1)),
             boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .45), blurRadius: 30, offset: const Offset(0, 12))],
           ),
-          child: Row(children: [
-            for (var i = 0; i < items.length; i++)
-              Expanded(
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(20),
-                  onTap: () => setState(() => _tab = i),
-                  child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                    AnimatedContainer(
-                      duration: const Duration(milliseconds: 220),
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
-                      decoration: BoxDecoration(gradient: i == _tab ? Brand.grad : null, borderRadius: BorderRadius.circular(99)),
-                      child: Icon(i == _tab ? items[i].$2 : items[i].$1, size: 22, color: i == _tab ? const Color(0xFF2A1702) : Brand.muted),
+          child: Row(
+            children: [
+              for (var i = 0; i < items.length; i++)
+                Expanded(
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(20),
+                    onTap: () => setState(() => _tab = i),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        AnimatedContainer(
+                          duration: const Duration(milliseconds: 220),
+                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
+                          decoration: BoxDecoration(gradient: i == _tab ? Brand.grad : null, borderRadius: BorderRadius.circular(99)),
+                          child: Icon(i == _tab ? items[i].$2 : items[i].$1, size: 22, color: i == _tab ? const Color(0xFF2A1702) : Brand.muted),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          items[i].$3,
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: i == _tab ? FontWeight.w800 : FontWeight.w600,
+                            color: i == _tab ? Brand.text : Brand.muted,
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: 4),
-                    Text(items[i].$3,
-                        style: TextStyle(fontSize: 11, fontWeight: i == _tab ? FontWeight.w800 : FontWeight.w600, color: i == _tab ? Brand.text : Brand.muted)),
-                  ]),
+                  ),
                 ),
-              ),
-          ]),
+            ],
+          ),
         ),
       ),
     );

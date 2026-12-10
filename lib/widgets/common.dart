@@ -51,7 +51,10 @@ class Panel extends StatelessWidget {
       child: child,
     );
     if (onTap == null) return box;
-    return Material(color: Colors.transparent, child: InkWell(borderRadius: BorderRadius.circular(22), onTap: onTap, child: box));
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(borderRadius: BorderRadius.circular(22), onTap: onTap, child: box),
+    );
   }
 }
 
@@ -65,10 +68,12 @@ class SectionTitle extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(4, 22, 4, 12),
-      child: Row(children: [
-        Expanded(child: Text(text, style: headline.copyWith(fontSize: 18))),
-        ?trailing,
-      ]),
+      child: Row(
+        children: [
+          Expanded(child: Text(text, style: headline.copyWith(fontSize: 18))),
+          ?trailing,
+        ],
+      ),
     );
   }
 }
@@ -103,10 +108,13 @@ class PrimaryButton extends StatelessWidget {
               child: Center(
                 child: busy
                     ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.5, color: Color(0xFF2A1702)))
-                    : Row(mainAxisSize: MainAxisSize.min, children: [
-                        if (icon != null) ...[Icon(icon, color: const Color(0xFF2A1702), size: 20), const SizedBox(width: 8)],
-                        Text(label, style: headline.copyWith(fontSize: 16, color: const Color(0xFF2A1702))),
-                      ]),
+                    : Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (icon != null) ...[Icon(icon, color: const Color(0xFF2A1702), size: 20), const SizedBox(width: 8)],
+                          Text(label, style: headline.copyWith(fontSize: 16, color: const Color(0xFF2A1702))),
+                        ],
+                      ),
               ),
             ),
           ),
@@ -149,18 +157,27 @@ class EmptyState extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 36, horizontal: 20),
-      child: Column(children: [
-        Container(
-          width: 64,
-          height: 64,
-          decoration: BoxDecoration(shape: BoxShape.circle, color: Brand.cyan.withValues(alpha: .1)),
-          child: Icon(icon, color: Brand.cyan, size: 30),
-        ),
-        const SizedBox(height: 14),
-        Text(title, style: headline.copyWith(fontSize: 17), textAlign: TextAlign.center),
-        if (text != null) ...[const SizedBox(height: 6), Text(text!, style: const TextStyle(color: Brand.muted), textAlign: TextAlign.center)],
-        if (action != null) ...[const SizedBox(height: 18), action!],
-      ]),
+      child: Column(
+        children: [
+          Container(
+            width: 64,
+            height: 64,
+            decoration: BoxDecoration(shape: BoxShape.circle, color: Brand.cyan.withValues(alpha: .1)),
+            child: Icon(icon, color: Brand.cyan, size: 30),
+          ),
+          const SizedBox(height: 14),
+          Text(title, style: headline.copyWith(fontSize: 17), textAlign: TextAlign.center),
+          if (text != null) ...[
+            const SizedBox(height: 6),
+            Text(
+              text!,
+              style: const TextStyle(color: Brand.muted),
+              textAlign: TextAlign.center,
+            ),
+          ],
+          if (action != null) ...[const SizedBox(height: 18), action!],
+        ],
+      ),
     );
   }
 }
@@ -247,23 +264,30 @@ class WeekBars extends StatelessWidget {
             Expanded(
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 4),
-                child: Column(mainAxisAlignment: MainAxisAlignment.end, children: [
-                  Flexible(
-                    child: FractionallySizedBox(
-                      heightFactor: top == 0 ? .04 : (values[i] / top).clamp(.04, 1),
-                      child: Container(
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(7),
-                          gradient: i == days.length - 1
-                              ? Brand.grad
-                              : LinearGradient(begin: Alignment.bottomCenter, end: Alignment.topCenter, colors: [Brand.cyan.withValues(alpha: .25), Brand.cyan.withValues(alpha: .7)]),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    Flexible(
+                      child: FractionallySizedBox(
+                        heightFactor: top == 0 ? .04 : (values[i] / top).clamp(.04, 1),
+                        child: Container(
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(7),
+                            gradient: i == days.length - 1
+                                ? Brand.grad
+                                : LinearGradient(
+                                    begin: Alignment.bottomCenter,
+                                    end: Alignment.topCenter,
+                                    colors: [Brand.cyan.withValues(alpha: .25), Brand.cyan.withValues(alpha: .7)],
+                                  ),
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(dayLabel((days[i] as Map)['date'] as String, lang), style: const TextStyle(fontSize: 11, color: Brand.muted)),
-                ]),
+                    const SizedBox(height: 6),
+                    Text(dayLabel((days[i] as Map)['date'] as String, lang), style: const TextStyle(fontSize: 11, color: Brand.muted)),
+                  ],
+                ),
               ),
             ),
         ],
@@ -322,7 +346,11 @@ class _GoldAnnouncementState extends State<GoldAnnouncement> with SingleTickerPr
         ).createShader(rect),
         child: child,
       ),
-      child: Text(text, textAlign: align, style: headline.copyWith(fontSize: 17, color: Colors.white, height: 1.3)),
+      child: Text(
+        text,
+        textAlign: align,
+        style: headline.copyWith(fontSize: 17, color: Colors.white, height: 1.3),
+      ),
     );
   }
 
@@ -337,11 +365,13 @@ class _GoldAnnouncementState extends State<GoldAnnouncement> with SingleTickerPr
           border: Border.all(color: Brand.gold.withValues(alpha: .8), width: 1.6),
           boxShadow: [BoxShadow(color: Brand.gold.withValues(alpha: .35), blurRadius: 30, spreadRadius: -10)],
         ),
-        child: Column(children: [
-          const Icon(Icons.campaign_rounded, color: Brand.gold),
-          const SizedBox(height: 8),
-          _goldText(widget.text, align: TextAlign.center),
-        ]),
+        child: Column(
+          children: [
+            const Icon(Icons.campaign_rounded, color: Brand.gold),
+            const SizedBox(height: 8),
+            _goldText(widget.text, align: TextAlign.center),
+          ],
+        ),
       );
     }
     return Container(
@@ -352,26 +382,39 @@ class _GoldAnnouncementState extends State<GoldAnnouncement> with SingleTickerPr
         border: Border.all(color: const Color(0xFFC9962E)),
         boxShadow: [BoxShadow(color: const Color(0xFFE7B84A).withValues(alpha: .35), blurRadius: 26, spreadRadius: -12)],
       ),
-      child: Row(children: [
-        const Padding(padding: EdgeInsets.symmetric(horizontal: 14), child: Icon(Icons.campaign_rounded, color: Brand.gold, size: 22)),
-        Expanded(
-          child: ShaderMask(
-            shaderCallback: (rect) => const LinearGradient(colors: [Colors.transparent, Colors.white, Colors.white, Colors.transparent], stops: [0, .06, .94, 1]).createShader(rect),
-            blendMode: BlendMode.dstIn,
-            child: SingleChildScrollView(
-              controller: _scroll,
-              scrollDirection: Axis.horizontal,
-              physics: const NeverScrollableScrollPhysics(),
-              child: Row(children: [
-                for (var i = 0; i < 2; i++) ...[
-                  _goldText(widget.text),
-                  const Padding(padding: EdgeInsets.symmetric(horizontal: 36), child: Text('✦', style: TextStyle(color: Color(0xFFE7B84A)))),
-                ],
-              ]),
+      child: Row(
+        children: [
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 14),
+            child: Icon(Icons.campaign_rounded, color: Brand.gold, size: 22),
+          ),
+          Expanded(
+            child: ShaderMask(
+              shaderCallback: (rect) => const LinearGradient(
+                colors: [Colors.transparent, Colors.white, Colors.white, Colors.transparent],
+                stops: [0, .06, .94, 1],
+              ).createShader(rect),
+              blendMode: BlendMode.dstIn,
+              child: SingleChildScrollView(
+                controller: _scroll,
+                scrollDirection: Axis.horizontal,
+                physics: const NeverScrollableScrollPhysics(),
+                child: Row(
+                  children: [
+                    for (var i = 0; i < 2; i++) ...[
+                      _goldText(widget.text),
+                      const Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 36),
+                        child: Text('✦', style: TextStyle(color: Color(0xFFE7B84A))),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
             ),
           ),
-        ),
-      ]),
+        ],
+      ),
     );
   }
 }
@@ -386,5 +429,7 @@ String errorText(Object error) => error is ApiException ? error.message : '$erro
 
 String clientsLabel(Session s, int n) => '$n ${n == 1 ? s.t('mteja') : s.t('wateja')}';
 
-Widget moneyText(num? value, {double size = 16, Color color = Brand.text}) =>
-    Text(tsh(value), style: headline.copyWith(fontSize: size, color: color, fontFeatures: const [FontFeature.tabularFigures()]));
+Widget moneyText(num? value, {double size = 16, Color color = Brand.text}) => Text(
+  tsh(value),
+  style: headline.copyWith(fontSize: size, color: color, fontFeatures: const [FontFeature.tabularFigures()]),
+);

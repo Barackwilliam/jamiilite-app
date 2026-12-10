@@ -64,7 +64,10 @@ Future<void> checkForUpdate(BuildContext context, Session s, {bool force = false
       enableDrag: !required,
       backgroundColor: Brand.surface,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
-      builder: (_) => PopScope(canPop: !required, child: UpdateSheet(s: s, release: release, required: required)),
+      builder: (_) => PopScope(
+        canPop: !required,
+        child: UpdateSheet(s: s, release: release, required: required),
+      ),
     );
   } catch (_) {
     // Bila mtandao au seva imelala: tutajaribu tena baadaye.
@@ -106,9 +109,11 @@ class _UpdateSheetState extends State<UpdateSheet> {
       }
       final result = await installer.installApk(_path!);
       if (!mounted) return;
-      setState(() => _message = result == 'permission'
-          ? s.t('Ruhusu JamiiLite kusakinisha app, kisha rudi ubonyeze Sakinisha.')
-          : s.t('Fuata maelekezo ya simu kumaliza kusasisha.'));
+      setState(
+        () => _message = result == 'permission'
+            ? s.t('Ruhusu JamiiLite kusakinisha app, kisha rudi ubonyeze Sakinisha.')
+            : s.t('Fuata maelekezo ya simu kumaliza kusasisha.'),
+      );
     } catch (_) {
       _path = null;
       if (mounted) setState(() => _message = s.t('Imeshindikana kupakua. Hakikisha una mtandao, kisha jaribu tena.'));
@@ -126,54 +131,56 @@ class _UpdateSheetState extends State<UpdateSheet> {
     return SafeArea(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(22, 22, 22, 18),
-        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Row(children: [
-            Container(
-              width: 52,
-              height: 52,
-              decoration: BoxDecoration(gradient: Brand.grad, borderRadius: BorderRadius.circular(16)),
-              child: const Icon(Icons.system_update_rounded, color: Color(0xFF2A1702), size: 28),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Container(
+                  width: 52,
+                  height: 52,
+                  decoration: BoxDecoration(gradient: Brand.grad, borderRadius: BorderRadius.circular(16)),
+                  child: const Icon(Icons.system_update_rounded, color: Color(0xFF2A1702), size: 28),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(s.t('Toleo jipya la app'), style: headline.copyWith(fontSize: 18)),
+                      const SizedBox(height: 2),
+                      Text('${r.version}$size', style: const TextStyle(color: Brand.muted)),
+                    ],
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(s.t('Toleo jipya la app'), style: headline.copyWith(fontSize: 18)),
-                const SizedBox(height: 2),
-                Text('${r.version}$size', style: const TextStyle(color: Brand.muted)),
-              ]),
-            ),
-          ]),
-          const SizedBox(height: 14),
-          Text(
-            widget.required
-                ? s.t('Toleo hili ni la lazima ili app iendelee kufanya kazi vizuri.')
-                : s.t('Kuna toleo jipya lenye maboresho. Sasisha sasa, data yako haipotei.'),
-            style: const TextStyle(color: Brand.muted, height: 1.4),
-          ),
-          if (downloading) ...[
-            const SizedBox(height: 16),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(8),
-              child: LinearProgressIndicator(value: _progress, minHeight: 8, color: Brand.orange, backgroundColor: Brand.line),
-            ),
-            const SizedBox(height: 6),
-            Text(_progress == null ? s.t('Inapakua…') : '${s.t('Inapakua…')} ${(_progress! * 100).round()}%',
-                style: const TextStyle(color: Brand.muted, fontSize: 12.5)),
-          ],
-          if (_message != null) ...[
             const SizedBox(height: 14),
-            Text(_message!, style: const TextStyle(color: Brand.yellow)),
+            Text(
+              widget.required
+                  ? s.t('Toleo hili ni la lazima ili app iendelee kufanya kazi vizuri.')
+                  : s.t('Kuna toleo jipya lenye maboresho. Sasisha sasa, data yako haipotei.'),
+              style: const TextStyle(color: Brand.muted, height: 1.4),
+            ),
+            if (downloading) ...[
+              const SizedBox(height: 16),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: LinearProgressIndicator(value: _progress, minHeight: 8, color: Brand.orange, backgroundColor: Brand.line),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                _progress == null ? s.t('Inapakua…') : '${s.t('Inapakua…')} ${(_progress! * 100).round()}%',
+                style: const TextStyle(color: Brand.muted, fontSize: 12.5),
+              ),
+            ],
+            if (_message != null) ...[const SizedBox(height: 14), Text(_message!, style: const TextStyle(color: Brand.yellow))],
+            const SizedBox(height: 18),
+            PrimaryButton(label: _path == null ? s.t('Sasisha sasa') : s.t('Sakinisha'), icon: Icons.download_rounded, busy: _busy, onPressed: _go),
+            if (!widget.required) TextButton(onPressed: _busy ? null : () => Navigator.of(context).pop(), child: Text(s.t('Baadaye'))),
           ],
-          const SizedBox(height: 18),
-          PrimaryButton(
-            label: _path == null ? s.t('Sasisha sasa') : s.t('Sakinisha'),
-            icon: Icons.download_rounded,
-            busy: _busy,
-            onPressed: _go,
-          ),
-          if (!widget.required)
-            TextButton(onPressed: _busy ? null : () => Navigator.of(context).pop(), child: Text(s.t('Baadaye'))),
-        ]),
+        ),
       ),
     );
   }

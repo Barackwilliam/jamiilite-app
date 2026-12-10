@@ -10,11 +10,11 @@ import '../widgets/ui.dart';
 
 /// Rangi na ikoni ya kila aina ya tukio.
 (Color, IconData) eventStyle(SysEvent e) => switch (e.kind) {
-      EventKind.sale => (Brand.green, Icons.south_west_rounded),
-      EventKind.routerUp => (Brand.cyan, Icons.router_rounded),
-      EventKind.routerDown => (const Color(0xFFFF6B6B), Icons.portable_wifi_off_rounded),
-      EventKind.withdrawal => (Brand.yellow, Icons.north_east_rounded),
-    };
+  EventKind.sale => (Brand.green, Icons.south_west_rounded),
+  EventKind.routerUp => (Brand.cyan, Icons.router_rounded),
+  EventKind.routerDown => (const Color(0xFFFF6B6B), Icons.portable_wifi_off_rounded),
+  EventKind.withdrawal => (Brand.yellow, Icons.north_east_rounded),
+};
 
 class EventTile extends StatelessWidget {
   const EventTile({super.key, required this.event, this.last = false});
@@ -27,43 +27,66 @@ class EventTile extends StatelessWidget {
     final (color, icon) = eventStyle(event);
     final amount = event.amount;
     return IntrinsicHeight(
-      child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        SizedBox(
-          width: 44,
-          child: Column(children: [
-            Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(color: color.withValues(alpha: .14), borderRadius: BorderRadius.circular(13), border: Border.all(color: color.withValues(alpha: .3))),
-              child: Icon(icon, color: color, size: 20),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SizedBox(
+            width: 44,
+            child: Column(
+              children: [
+                Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: color.withValues(alpha: .14),
+                    borderRadius: BorderRadius.circular(13),
+                    border: Border.all(color: color.withValues(alpha: .3)),
+                  ),
+                  child: Icon(icon, color: color, size: 20),
+                ),
+                if (!last)
+                  Expanded(
+                    child: Container(width: 1.5, margin: const EdgeInsets.symmetric(vertical: 4), color: Colors.white.withValues(alpha: .08)),
+                  ),
+              ],
             ),
-            if (!last) Expanded(child: Container(width: 1.5, margin: const EdgeInsets.symmetric(vertical: 4), color: Colors.white.withValues(alpha: .08))),
-          ]),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Padding(
-            padding: EdgeInsets.only(bottom: last ? 0 : 18, top: 2),
-            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(event.title, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14.5)),
-                  const SizedBox(height: 3),
-                  Text(event.subtitle, style: const TextStyle(color: Brand.muted, fontSize: 12.5, height: 1.3)),
-                ]),
-              ),
-              const SizedBox(width: 10),
-              Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                if (amount != null)
-                  Text('${amount >= 0 ? '+' : '−'}${number(amount.abs())}',
-                      style: headline.copyWith(fontSize: 14.5, color: amount >= 0 ? Brand.green : Brand.text)),
-                const SizedBox(height: 3),
-                Text(DateFormat('HH:mm').format(event.when), style: const TextStyle(color: Brand.muted, fontSize: 11.5)),
-              ]),
-            ]),
           ),
-        ),
-      ]),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Padding(
+              padding: EdgeInsets.only(bottom: last ? 0 : 18, top: 2),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(event.title, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14.5)),
+                        const SizedBox(height: 3),
+                        Text(event.subtitle, style: const TextStyle(color: Brand.muted, fontSize: 12.5, height: 1.3)),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      if (amount != null)
+                        Text(
+                          '${amount >= 0 ? '+' : '−'}${number(amount.abs())}',
+                          style: headline.copyWith(fontSize: 14.5, color: amount >= 0 ? Brand.green : Brand.text),
+                        ),
+                      const SizedBox(height: 3),
+                      Text(DateFormat('HH:mm').format(event.when), style: const TextStyle(color: Brand.muted, fontSize: 11.5)),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -81,11 +104,11 @@ class _EventsScreenState extends State<EventsScreen> {
   static const _filters = ['Yote', 'Mauzo', 'Routers', 'Pesa'];
 
   bool _keep(SysEvent e) => switch (_filter) {
-        1 => e.kind == EventKind.sale,
-        2 => e.kind == EventKind.routerUp || e.kind == EventKind.routerDown,
-        3 => e.kind == EventKind.withdrawal,
-        _ => true,
-      };
+    1 => e.kind == EventKind.sale,
+    2 => e.kind == EventKind.routerUp || e.kind == EventKind.routerDown,
+    3 => e.kind == EventKind.withdrawal,
+    _ => true,
+  };
 
   String _day(Session s, DateTime d) {
     final now = DateTime.now();
@@ -113,13 +136,17 @@ class _EventsScreenState extends State<EventsScreen> {
           padding: const EdgeInsets.fromLTRB(18, 8, 18, 110),
           physics: const AlwaysScrollableScrollPhysics(),
           children: [
-            Row(children: [
-              Expanded(child: Text(s.t('Matukio'), style: headline.copyWith(fontSize: 24))),
-              LivePill(label: s.t('Moja kwa moja')),
-            ]),
+            Row(
+              children: [
+                Expanded(child: Text(s.t('Matukio'), style: headline.copyWith(fontSize: 24))),
+                LivePill(label: s.t('Moja kwa moja')),
+              ],
+            ),
             const SizedBox(height: 6),
-            Text('${todaySales.length} ${s.t('mauzo leo')} · ${tsh(todaySales.fold<num>(0, (a, e) => a + (e.amount ?? 0)))}',
-                style: const TextStyle(color: Brand.muted)),
+            Text(
+              '${todaySales.length} ${s.t('mauzo leo')} · ${tsh(todaySales.fold<num>(0, (a, e) => a + (e.amount ?? 0)))}',
+              style: const TextStyle(color: Brand.muted),
+            ),
             const SizedBox(height: 16),
             SizedBox(
               height: 38,
@@ -141,24 +168,32 @@ class _EventsScreenState extends State<EventsScreen> {
                         borderRadius: BorderRadius.circular(99),
                         border: Border.all(color: on ? Colors.transparent : Brand.line),
                       ),
-                      child: Text(s.t(_filters[i]),
-                          style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: on ? const Color(0xFF2A1702) : Brand.text)),
+                      child: Text(
+                        s.t(_filters[i]),
+                        style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: on ? const Color(0xFF2A1702) : Brand.text),
+                      ),
                     ),
                   );
                 },
               ),
             ),
             if (items.isEmpty)
-              Padding(padding: const EdgeInsets.only(top: 40), child: EmptyState(icon: Icons.bolt_rounded, title: s.t('Hakuna matukio bado'))),
+              Padding(
+                padding: const EdgeInsets.only(top: 40),
+                child: EmptyState(icon: Icons.bolt_rounded, title: s.t('Hakuna matukio bado')),
+              ),
             for (final entry in groups.entries) ...[
               Padding(
                 padding: const EdgeInsets.fromLTRB(4, 22, 4, 12),
-                child: Text(entry.key.toUpperCase(), style: const TextStyle(color: Brand.muted, fontWeight: FontWeight.w700, fontSize: 11.5, letterSpacing: 1.2)),
+                child: Text(
+                  entry.key.toUpperCase(),
+                  style: const TextStyle(color: Brand.muted, fontWeight: FontWeight.w700, fontSize: 11.5, letterSpacing: 1.2),
+                ),
               ),
               Glass(
-                child: Column(children: [
-                  for (var i = 0; i < entry.value.length; i++) EventTile(event: entry.value[i], last: i == entry.value.length - 1),
-                ]),
+                child: Column(
+                  children: [for (var i = 0; i < entry.value.length; i++) EventTile(event: entry.value[i], last: i == entry.value.length - 1)],
+                ),
               ),
             ],
           ],
