@@ -30,7 +30,7 @@ flutter build web --no-web-resources-cdn --dart-define=API_BASE=http://127.0.0.1
 ## 🧭 Maamuzi
 - Mantiki yote iko backend; app inaonyesha tu, kwa sababu sheria ziwe moja.
 - Toleo jipya linatangazwa na `/api/v1/app/version/`, kwa sababu app haiko Play Store bado.
-- Ufunguo wa kusaini ukae Codemagic tu; bila `CM_KEYSTORE_PATH` release inasainiwa kwa debug.
+- Ufunguo wa kusaini ukae Codemagic tu (kundi la env `keystore`, base64); bila `CM_KEYSTORE_PATH` release inasainiwa kwa debug.
 - APK na `app/latest.json` zinakaa Supabase Storage (Codemagic inazipakia kwa S3 keys, kundi la env `supabase`).
 - Sasisho bila package mpya ya Flutter: Kotlin ndogo + `androidx.core` FileProvider. Android inauliza mmiliki athibitishe (haiwezi kuwa kimya).
 - `min_version` ikiwa juu ya toleo lililosakinishwa, sasisho ni la lazima (karatasi haifungiki).
@@ -40,6 +40,6 @@ flutter build web --no-web-resources-cdn --dart-define=API_BASE=http://127.0.0.1
 - Bado haijajengwa kama APK (hakuna Android SDK hapa); Codemagic ndiyo itathibitisha Kotlin/Gradle.
 
 ## 🎯 Hatua zinazofuata
-1. Keystore + kundi la env `supabase` Codemagic, kisha tag `v1.0.0` na kujaribu APK kwenye simu
+1. Weka funguo za S3 kwenye kundi la env `supabase` (Codemagic) ili APK ipakiwe website; jaribu APK kwenye simu
 2. Jaribu sasisho: toleo `1.0.1` juu ya `1.0.0`
 3. Arifa (push) za mauzo mapya

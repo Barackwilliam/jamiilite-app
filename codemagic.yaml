@@ -1,6 +1,7 @@
 # Codemagic: inajenga APK ya Android iliyosainiwa.
-# Ufunguo (keystore) unapakiwa Codemagic › Team settings › Code signing identities
-# kwa jina "jamiilite_keystore"; haupo kwenye repo hii.
+# Kundi la env "keystore" (secure, kwenye app hii Codemagic) lina ufunguo wa kusaini:
+#   CM_KEYSTORE (base64 ya .jks), CM_KEYSTORE_PASSWORD, CM_KEY_ALIAS, CM_KEY_PASSWORD
+# Haupo kwenye repo hii.
 # Kundi la env "supabase" (Codemagic › Environment variables, secure) linahitaji:
 #   SUPABASE_PROJECT_REF, SUPABASE_STORAGE_BUCKET, SUPABASE_S3_REGION,
 #   AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY  (S3 keys za Supabase Storage, si service_role)
@@ -13,9 +14,8 @@ workflows:
     environment:
       flutter: stable
       java: 17
-      android_signing:
-        - jamiilite_keystore
       groups:
+        - keystore
         - supabase
       vars:
         API_BASE: https://wifi.jamiitek.co.tz
@@ -25,6 +25,10 @@ workflows:
       tag_patterns:
         - pattern: "v*"
     scripts:
+      - name: Andaa ufunguo wa kusaini
+        script: |
+          echo "$CM_KEYSTORE" | base64 --decode > "$CM_BUILD_DIR/jamiilite.jks"
+          echo "CM_KEYSTORE_PATH=$CM_BUILD_DIR/jamiilite.jks" >> "$CM_ENV"
       - name: Pakua packages
         script: flutter pub get
       - name: Uchambuzi na majaribio
@@ -41,6 +45,10 @@ workflows:
       - name: Pakia Supabase (website na app zinaona toleo jipya)
         script: |
           set -e
+          if [ -z "$AWS_ACCESS_KEY_ID" ] || [ -z "$SUPABASE_PROJECT_REF" ]; then
+            echo "ONYO: funguo za Supabase hazijawekwa (kundi 'supabase'); APK iko kwenye artifacts tu."
+            exit 0
+          fi
           command -v aws >/dev/null || pip3 install --quiet --user awscli
           export PATH="$HOME/.local/bin:$PATH"
           VERSION=$(grep '^version:' pubspec.yaml | sed 's/version: *//; s/+.*//')
