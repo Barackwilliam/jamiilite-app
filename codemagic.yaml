@@ -9,7 +9,7 @@
 workflows:
   android-release:
     name: Android APK (release)
-    instance_type: linux_x2
+    instance_type: mac_mini_m2
     max_build_duration: 40
     environment:
       flutter: stable
@@ -59,7 +59,7 @@ workflows:
           $S3 cp "$APK" "s3://$SUPABASE_STORAGE_BUCKET/$KEY" --content-type application/vnd.android.package-archive
           cat > latest.json <<JSON
           {"version": "$VERSION", "build": $BUILD_NUMBER, "apk_path": "$KEY",
-           "size_bytes": $(stat -c %s "$APK"), "min_version": "${APP_MIN_VERSION:-}",
+           "size_bytes": $(wc -c < "$APK" | tr -d " "), "min_version": "${APP_MIN_VERSION:-}",
            "released_at": "$(date -u +%Y-%m-%dT%H:%M:%SZ)"}
           JSON
           $S3 cp latest.json "s3://$SUPABASE_STORAGE_BUCKET/app/latest.json" --content-type application/json --cache-control no-cache
