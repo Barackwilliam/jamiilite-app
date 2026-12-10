@@ -1,6 +1,8 @@
 /// Maandishi ya app kwa Kiswahili na Kiingereza. Ufunguo ni neno la Kiswahili (kama website).
 const Map<String, String> _en = {
   'Karibu tena': 'Welcome back',
+  'Mgeni?': 'New here?',
+  'Fungua akaunti': 'Create an account',
   'Ingia kuona mauzo ya WiFi yako': 'Sign in to see your WiFi sales',
   'Namba ya simu': 'Phone number',
   'Password': 'Password',

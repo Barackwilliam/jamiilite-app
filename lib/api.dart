@@ -25,12 +25,18 @@ class Api {
 
   final http.Client _http;
   String? token;
+  String lang = 'sw';
   String networkError = 'No connection. Check your internet.';
   String genericError = 'Something went wrong. Try again.';
 
   Uri _uri(String path, [Map<String, String>? query]) => Uri.parse('$apiBase/api/v1/$path').replace(queryParameters: query);
 
-  Map<String, String> get _headers => {'Accept': 'application/json', 'Content-Type': 'application/json', if (token != null) 'Authorization': 'Token $token'};
+  Map<String, String> get _headers => {
+    'Accept': 'application/json',
+    'Accept-Language': lang,
+    'Content-Type': 'application/json',
+    if (token != null) 'Authorization': 'Token $token',
+  };
 
   Future<Map<String, dynamic>> get(String path, [Map<String, String>? query]) => _send(() => _http.get(_uri(path, query), headers: _headers));
 

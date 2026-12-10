@@ -72,6 +72,7 @@ class Session extends ChangeNotifier {
   }
 
   void _syncMessages() {
+    api.lang = lang;
     api.networkError = t('Hakuna mtandao. Angalia internet yako.');
     api.genericError = t('Kuna tatizo. Jaribu tena.');
   }
