@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'api.dart';
+import 'push.dart';
 import 'strings.dart';
 
 /// Hali ya app: token, mmiliki na lugha. Skrini zinaisikiliza kupitia AppScope.
@@ -52,11 +53,13 @@ class Session extends ChangeNotifier {
   }
 
   Future<void> signOut({bool remote = true}) async {
+    final device = Push.instance.token;
     if (remote) {
       try {
-        await api.post('auth/logout/');
+        await api.post('auth/logout/', {'device': ?device});
       } catch (_) {}
     }
+    await Push.instance.unregister();
     api.token = null;
     owner = null;
     await _storage.delete(key: 'token');

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'live.dart';
+import 'push.dart';
 import 'screens/events.dart';
 import 'screens/notifications.dart' show NotificationsScreen;
 import 'screens/packages.dart';
@@ -33,6 +34,9 @@ void main() {
   );
 }
 
+/// Inaruhusu kufungua ukurasa mmiliki akigusa arifa (push).
+final navigatorKey = GlobalKey<NavigatorState>();
+
 class JamiiLiteApp extends StatelessWidget {
   const JamiiLiteApp({super.key, required this.session, required this.live});
 
@@ -45,7 +49,7 @@ class JamiiLiteApp extends StatelessWidget {
       session: session,
       child: LiveScope(
         feed: live,
-        child: MaterialApp(title: 'JamiiLite 5G', debugShowCheckedModeBanner: false, theme: buildTheme(), home: const _Root()),
+        child: MaterialApp(navigatorKey: navigatorKey, title: 'JamiiLite 5G', debugShowCheckedModeBanner: false, theme: buildTheme(), home: const _Root()),
       ),
     );
   }
@@ -111,6 +115,25 @@ class _HomeShellState extends State<HomeShell> {
         );
       };
     _live!.start();
+    Push.instance
+      ..onForeground = (kind, title, body) {
+        if (!mounted) return;
+        // Mauzo: LiveFeed inayaona na kuonyesha ujumbe wake. Mengine: onyesha hapa.
+        if (kind == 'sale') {
+          _live?.refresh();
+        } else if (title.isNotEmpty) {
+          showNotice(context, NoticeKind.info, title, message: body.isEmpty ? null : body);
+        }
+      }
+      ..onOpen = (kind) {
+        final page = switch (kind) {
+          'sale' => const SalesScreen(),
+          'withdrawal' => const WalletScreen(),
+          _ => const NotificationsScreen(),
+        };
+        WidgetsBinding.instance.addPostFrameCallback((_) => navigatorKey.currentState?.push(MaterialPageRoute<void>(builder: (_) => page)));
+      }
+      ..register(s.api);
   }
 
   @override
@@ -162,6 +185,9 @@ class _HomeShellState extends State<HomeShell> {
     _live
       ?..onNote = null
       ..stop();
+    Push.instance
+      ..onForeground = null
+      ..onOpen = null;
     super.dispose();
   }
 
