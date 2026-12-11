@@ -1,3 +1,6 @@
+import 'dart:math' as math;
+import 'dart:ui' show ImageFilter;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -5,6 +8,8 @@ import '../api.dart';
 import '../session.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import '../widgets/kit.dart';
+import '../widgets/ui.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -45,83 +50,269 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     final s = AppScope.of(context);
+    final h = MediaQuery.sizeOf(context).height;
     return Scaffold(
-      body: NightBackground(
-        child: SafeArea(
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(24, 20, 24, 32),
-            children: [
-              Row(children: [
-                const Spacer(),
-                _LangPill(lang: s.lang, onChanged: s.setLang),
-              ]),
-              const SizedBox(height: 36),
-              Center(
-                child: Container(
-                  width: 88,
-                  height: 88,
-                  decoration: BoxDecoration(
-                    gradient: Brand.grad,
-                    borderRadius: BorderRadius.circular(26),
-                    boxShadow: [BoxShadow(color: Brand.orange.withValues(alpha: .5), blurRadius: 40, spreadRadius: -6)],
+      backgroundColor: const Color(0xFF01061C),
+      resizeToAvoidBottomInset: true,
+      body: Stack(
+        children: [
+          const Positioned.fill(child: _Aurora()),
+          SafeArea(
+            child: LayoutBuilder(
+              builder: (context, box) => SingleChildScrollView(
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: box.maxHeight),
+                  child: Column(
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+                        child: Row(
+                          children: [
+                            const Spacer(),
+                            _LangPill(lang: s.lang, onChanged: s.setLang),
+                          ],
+                        ),
+                      ),
+                      SizedBox(height: h * .035),
+                      const _HaloLogo(),
+                      SizedBox(height: h * .04),
+                      _card(s),
+                    ],
                   ),
-                  child: const Icon(Icons.wifi_rounded, size: 46, color: Color(0xFF2A1702)),
                 ),
               ),
-              const SizedBox(height: 18),
-              Center(
-                child: Text.rich(TextSpan(children: [
-                  TextSpan(text: 'JamiiLite ', style: headline.copyWith(fontSize: 26)),
-                  TextSpan(text: '5G', style: headline.copyWith(fontSize: 26, color: Brand.orange)),
-                ])),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _card(Session s) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(30),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+          child: Container(
+            padding: const EdgeInsets.fromLTRB(22, 26, 22, 20),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(30),
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [Colors.white.withValues(alpha: .085), Colors.white.withValues(alpha: .025)],
               ),
-              const SizedBox(height: 34),
-              Text(s.t('Karibu tena'), style: headline.copyWith(fontSize: 28)),
-              const SizedBox(height: 6),
-              Text(s.t('Ingia kuona mauzo ya WiFi yako'), style: const TextStyle(color: Brand.muted, fontSize: 15)),
-              const SizedBox(height: 26),
-              TextField(
-                controller: _phone,
-                keyboardType: TextInputType.phone,
-                autofillHints: const [AutofillHints.telephoneNumber],
-                textInputAction: TextInputAction.next,
-                style: const TextStyle(fontSize: 17, letterSpacing: .5),
-                decoration: InputDecoration(labelText: s.t('Namba ya simu'), hintText: '0712 345 678', prefixIcon: const Icon(Icons.phone_iphone_rounded)),
-              ),
-              const SizedBox(height: 14),
-              TextField(
-                controller: _password,
-                obscureText: _hide,
-                autofillHints: const [AutofillHints.password],
-                onSubmitted: (_) => _submit(),
-                decoration: InputDecoration(
-                  labelText: s.t('Password'),
-                  prefixIcon: const Icon(Icons.lock_outline_rounded),
-                  suffixIcon: IconButton(
-                    icon: Icon(_hide ? Icons.visibility_outlined : Icons.visibility_off_outlined),
+              border: Border.all(color: Colors.white.withValues(alpha: .10)),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  s.t('Karibu tena'),
+                  textAlign: TextAlign.center,
+                  style: headline.copyWith(fontSize: 26, color: Colors.white),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  s.t('Ingia kuona mauzo ya WiFi yako'),
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: Color(0xFF9AA8C7), fontSize: 14.5),
+                ),
+                const SizedBox(height: 24),
+                AppField(
+                  controller: _phone,
+                  label: s.t('Namba ya simu'),
+                  hint: '0712 345 678',
+                  icon: Icons.phone_iphone_rounded,
+                  keyboard: TextInputType.phone,
+                  autofill: AutofillHints.telephoneNumber,
+                  action: TextInputAction.next,
+                ),
+                const SizedBox(height: 14),
+                AppField(
+                  controller: _password,
+                  label: s.t('Password'),
+                  hint: '••••••••',
+                  icon: Icons.lock_outline_rounded,
+                  obscure: _hide,
+                  autofill: AutofillHints.password,
+                  onSubmitted: (_) => _submit(),
+                  trailing: IconButton(
+                    splashRadius: 20,
+                    icon: Icon(_hide ? Icons.visibility_outlined : Icons.visibility_off_outlined, color: const Color(0xFF9AA8C7), size: 21),
                     onPressed: () => setState(() => _hide = !_hide),
                   ),
                 ),
-              ),
-              if (_error != null) ...[
+                AnimatedSize(
+                  duration: const Duration(milliseconds: 260),
+                  curve: Curves.easeOutCubic,
+                  child: _error == null
+                      ? const SizedBox(width: double.infinity)
+                      : Padding(
+                          padding: const EdgeInsets.only(top: 14),
+                          child: Notice(kind: NoticeKind.error, title: _error!),
+                        ),
+                ),
+                const SizedBox(height: 22),
+                GoldButton(label: s.t('Ingia'), busy: _busy, onTap: _submit),
+                const SizedBox(height: 18),
+                Row(
+                  children: [
+                    Expanded(child: Divider(color: Colors.white.withValues(alpha: .08))),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      child: Text(s.t('Mgeni?'), style: const TextStyle(color: Color(0xFF7D8BAA), fontSize: 12.5)),
+                    ),
+                    Expanded(child: Divider(color: Colors.white.withValues(alpha: .08))),
+                  ],
+                ),
                 const SizedBox(height: 14),
-                Container(
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(color: Brand.red.withValues(alpha: .12), borderRadius: BorderRadius.circular(14)),
-                  child: Text(_error!, style: const TextStyle(color: Brand.red)),
+                SizedBox(
+                  height: 52,
+                  child: OutlinedButton(
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: Colors.white,
+                      side: BorderSide(color: Colors.white.withValues(alpha: .16)),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                      backgroundColor: Colors.white.withValues(alpha: .03),
+                    ),
+                    onPressed: () => launchUrl(Uri.parse('$apiBase/jisajili/'), mode: LaunchMode.externalApplication),
+                    child: Text(s.t('Fungua akaunti'), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+                  ),
                 ),
               ],
-              const SizedBox(height: 22),
-              PrimaryButton(label: s.t('Ingia'), busy: _busy, icon: Icons.arrow_forward_rounded, onPressed: _submit),
-              const SizedBox(height: 18),
-              Center(
-                child: TextButton(
-                  onPressed: () => launchUrl(Uri.parse('$apiBase/jisajili/'), mode: LaunchMode.externalApplication),
-                  child: Text(s.t('Huna akaunti? Jisajili kwenye website'), style: const TextStyle(color: Brand.cyan)),
-                ),
-              ),
-            ],
+            ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Mandharinyuma: navy ya usiku, mawingu ya bluu na dhahabu yanayoelea polepole (rangi za logo).
+class _Aurora extends StatefulWidget {
+  const _Aurora();
+
+  @override
+  State<_Aurora> createState() => _AuroraState();
+}
+
+class _AuroraState extends State<_Aurora> with SingleTickerProviderStateMixin {
+  late final _c = AnimationController(vsync: this, duration: const Duration(seconds: 14))..repeat();
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return RepaintBoundary(
+      child: AnimatedBuilder(
+        animation: _c,
+        builder: (_, _) => CustomPaint(painter: _AuroraPainter(_c.value)),
+      ),
+    );
+  }
+}
+
+class _AuroraPainter extends CustomPainter {
+  _AuroraPainter(this.t);
+
+  final double t;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    canvas.drawRect(
+      rect,
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xFF041140), Color(0xFF020928), Color(0xFF01051A)],
+        ).createShader(rect),
+    );
+    final a = t * 2 * math.pi;
+    void blob(Offset c, double r, Color color) {
+      canvas.drawCircle(
+        c,
+        r,
+        Paint()..shader = RadialGradient(colors: [color, color.withValues(alpha: 0)]).createShader(Rect.fromCircle(center: c, radius: r)),
+      );
+    }
+
+    final w = size.width, h = size.height;
+    blob(Offset(w * (.5 + .12 * math.sin(a)), h * (.2 + .03 * math.cos(a))), w * .85, const Color(0x661E6BFF));
+    blob(Offset(w * (.95 + .06 * math.cos(a)), h * (.05 + .03 * math.sin(a))), w * .55, const Color(0x3322D3FF));
+    blob(Offset(w * (.05 + .08 * math.sin(a + 2)), h * (.62 + .04 * math.cos(a + 1))), w * .7, const Color(0x24FFB627));
+    // nyota ndogo
+    final dot = Paint()..color = Colors.white;
+    final rnd = math.Random(7);
+    for (var i = 0; i < 46; i++) {
+      final x = rnd.nextDouble() * w, y = rnd.nextDouble() * h * .55;
+      final tw = .25 + .55 * (.5 + .5 * math.sin(a * 2 + i));
+      dot.color = Colors.white.withValues(alpha: .10 + .25 * tw * rnd.nextDouble());
+      canvas.drawCircle(Offset(x, y), rnd.nextDouble() * 1.1 + .3, dot);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_AuroraPainter old) => old.t != t;
+}
+
+/// Logo yenye pete za mawimbi zinazotoka nje kama ishara ya WiFi.
+class _HaloLogo extends StatefulWidget {
+  const _HaloLogo();
+
+  @override
+  State<_HaloLogo> createState() => _HaloLogoState();
+}
+
+class _HaloLogoState extends State<_HaloLogo> with SingleTickerProviderStateMixin {
+  late final _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 3200))..repeat();
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    const size = 150.0;
+    return SizedBox(
+      width: 260,
+      height: 230,
+      child: AnimatedBuilder(
+        animation: _c,
+        builder: (_, child) {
+          final float = math.sin(_c.value * 2 * math.pi) * 4;
+          return Stack(
+            alignment: Alignment.center,
+            children: [
+              for (var i = 0; i < 3; i++) _ring(((_c.value + i / 3) % 1)),
+              Transform.translate(offset: Offset(0, float), child: child),
+            ],
+          );
+        },
+        child: const BrandLogo(size: size),
+      ),
+    );
+  }
+
+  Widget _ring(double p) {
+    final d = 150 + 110 * p;
+    return IgnorePointer(
+      child: Container(
+        width: d,
+        height: d,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(d * .26),
+          border: Border.all(color: const Color(0xFF3FA2FF).withValues(alpha: (1 - p) * .35), width: 1.2),
         ),
       ),
     );
@@ -137,16 +328,23 @@ class _LangPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Widget chip(String code) => GestureDetector(
-          onTap: () => onChanged(code),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-            decoration: BoxDecoration(color: lang == code ? Colors.white.withValues(alpha: .14) : Colors.transparent, borderRadius: BorderRadius.circular(99)),
-            child: Text(code.toUpperCase(), style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12, color: lang == code ? Brand.orange : Brand.muted)),
-          ),
-        );
+      onTap: () => onChanged(code),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+        decoration: BoxDecoration(color: lang == code ? Colors.white.withValues(alpha: .14) : Colors.transparent, borderRadius: BorderRadius.circular(99)),
+        child: Text(
+          code.toUpperCase(),
+          style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12, color: lang == code ? Brand.orange : Brand.muted),
+        ),
+      ),
+    );
     return Container(
       padding: const EdgeInsets.all(3),
-      decoration: BoxDecoration(borderRadius: BorderRadius.circular(99), border: Border.all(color: Brand.line)),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(99),
+        color: Colors.white.withValues(alpha: .05),
+        border: Border.all(color: Colors.white.withValues(alpha: .12)),
+      ),
       child: Row(mainAxisSize: MainAxisSize.min, children: [chip('en'), chip('sw')]),
     );
   }

@@ -19,7 +19,7 @@ Bila `API_BASE`, app inatumia `https://wifi.jamiitek.co.tz`.
 
 ## Kutoa toleo jipya (Codemagic)
 Mara moja tu:
-1. Pakia keystore Codemagic › Team settings › Code signing identities, jina `jamiilite_keystore`.
+1. Kundi la env `keystore` (secure): `CM_KEYSTORE` (base64 ya .jks), `CM_KEYSTORE_PASSWORD`, `CM_KEY_ALIAS`, `CM_KEY_PASSWORD`.
 2. Tengeneza kundi la env `supabase` (secure): `SUPABASE_PROJECT_REF`, `SUPABASE_STORAGE_BUCKET`, `SUPABASE_S3_REGION`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` (S3 keys za Supabase Storage, zile zile za Render).
 
 Kila toleo:

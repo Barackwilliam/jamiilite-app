@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'api.dart';
+import 'push.dart';
 import 'strings.dart';
 
 /// Hali ya app: token, mmiliki na lugha. Skrini zinaisikiliza kupitia AppScope.
@@ -12,7 +13,7 @@ class Session extends ChangeNotifier {
   final Api api;
   final FlutterSecureStorage _storage;
   Map<String, dynamic>? owner;
-  String lang = 'sw';
+  String lang = 'en';
   bool ready = false;
 
   bool get signedIn => api.token != null;
@@ -25,7 +26,7 @@ class Session extends ChangeNotifier {
       api.token = null;
     }
     final prefs = await SharedPreferences.getInstance();
-    lang = prefs.getString('lang') ?? 'sw';
+    lang = prefs.getString('lang') ?? 'en';
     _syncMessages();
     ready = true;
     notifyListeners();
@@ -52,11 +53,13 @@ class Session extends ChangeNotifier {
   }
 
   Future<void> signOut({bool remote = true}) async {
+    final device = Push.instance.token;
     if (remote) {
       try {
-        await api.post('auth/logout/');
+        await api.post('auth/logout/', {'device': ?device});
       } catch (_) {}
     }
+    await Push.instance.unregister();
     api.token = null;
     owner = null;
     await _storage.delete(key: 'token');
@@ -72,6 +75,7 @@ class Session extends ChangeNotifier {
   }
 
   void _syncMessages() {
+    api.lang = lang;
     api.networkError = t('Hakuna mtandao. Angalia internet yako.');
     api.genericError = t('Kuna tatizo. Jaribu tena.');
   }

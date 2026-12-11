@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Icon ndogo ya arifa (nyeupe tupu, Android inaipaka rangi): mawimbi ya WiFi. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M12,21.5c-1.1,0 -2,-0.9 -2,-2s0.9,-2 2,-2 2,0.9 2,2 -0.9,2 -2,2zM6.3,14.6l1.6,1.6c1.1,-1.1 2.6,-1.7 4.1,-1.7s3,0.6 4.1,1.7l1.6,-1.6c-1.5,-1.5 -3.5,-2.4 -5.7,-2.4s-4.2,0.9 -5.7,2.4zM2.8,11.1l1.6,1.6c2,-2 4.8,-3.2 7.6,-3.2s5.6,1.2 7.6,3.2l1.6,-1.6c-2.4,-2.4 -5.7,-3.8 -9.2,-3.8s-6.8,1.4 -9.2,3.8z" />
+</vector>
