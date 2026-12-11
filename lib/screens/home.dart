@@ -7,6 +7,14 @@ import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/ui.dart';
 import 'events.dart';
+import 'notifications.dart';
+import 'packages.dart';
+import 'sales.dart';
+import 'wallet.dart';
+import '../live.dart';
+import '../widgets/kit.dart';
+
+import 'package:intl/intl.dart';
 
 class HomeData {
   HomeData(this.overview, this.routers, this.events);
@@ -34,7 +42,11 @@ class HomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = AppScope.of(context);
+    final live = LiveScope.maybeOf(context);
+    final offline = offlineSince ?? (live?.offlineSince == null ? null : DateFormat('HH:mm').format(live!.lastSync ?? live.offlineSince!));
+    void push(Widget w) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => w));
     return Loader<HomeData>(
+      refreshToken: live?.version,
       load: () async {
         final r = await Future.wait([s.api.get('overview/'), s.api.get('routers/'), loadEvents(s)]);
         return HomeData(r[0] as Map<String, dynamic>, (r[1] as Map)['results'] as List, r[2] as List<SysEvent>);
@@ -67,15 +79,17 @@ class HomeScreen extends StatelessWidget {
                     ],
                   ),
                 ),
-                offlineSince == null ? LivePill(label: s.t('Moja kwa moja')) : LivePill(label: s.t('Offline'), color: Brand.yellow),
+                offline == null ? LivePill(label: s.t('Moja kwa moja')) : LivePill(label: s.t('Offline'), color: Brand.yellow),
+                const SizedBox(width: 8),
+                GlassIcon(icon: Icons.notifications_none_rounded, size: 42, badge: live?.unread ?? 0, onTap: () => push(const NotificationsScreen())),
               ],
             ),
-            if (offlineSince != null) ...[
+            if (offline != null) ...[
               const SizedBox(height: 14),
               Notice(
                 kind: NoticeKind.offline,
                 title: s.t('Uko nje ya mtandao'),
-                message: '${s.t('Unaona data ya mwisho ya saa')} $offlineSince. ${s.t('Tutasasisha yenyewe mtandao ukirudi.')}',
+                message: '${s.t('Unaona data ya mwisho ya saa')} $offline. ${s.t('Tutasasisha yenyewe mtandao ukirudi.')}',
               ),
             ],
             if (announcement.isNotEmpty) ...[
@@ -89,12 +103,13 @@ class HomeScreen extends StatelessWidget {
               balance: o['balance'] as num,
               today: sum['today_amount'] as num,
               todayCount: sum['today_count'] as num,
-              onWithdraw: () => onOpenTab(4),
+              onWithdraw: () => push(const WalletScreen()),
               onVouchers: () => onOpenTab(2),
             ),
             const SizedBox(height: 14),
-            // Mapato ya wiki
+            // Mapato ya wiki (gusa kuona mauzo yote)
             Glass(
+              onTap: () => push(const SalesScreen()),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -161,10 +176,20 @@ class HomeScreen extends StatelessWidget {
                   child: QuickAction(icon: Icons.add_link_rounded, label: s.t('Ongeza router'), color: Brand.cyan, onTap: () => onOpenTab(3)),
                 ),
                 Expanded(
-                  child: QuickAction(icon: Icons.account_balance_wallet_rounded, label: s.t('Toa pesa'), color: Brand.green, onTap: () => onOpenTab(4)),
+                  child: QuickAction(
+                    icon: Icons.account_balance_wallet_rounded,
+                    label: s.t('Toa pesa'),
+                    color: Brand.green,
+                    onTap: () => push(const WalletScreen()),
+                  ),
                 ),
                 Expanded(
-                  child: QuickAction(icon: Icons.inventory_2_rounded, label: s.t('Vifurushi'), color: const Color(0xFFB18CFF), onTap: () => onOpenTab(4)),
+                  child: QuickAction(
+                    icon: Icons.inventory_2_rounded,
+                    label: s.t('Vifurushi'),
+                    color: const Color(0xFFB18CFF),
+                    onTap: () => push(const PackagesScreen()),
+                  ),
                 ),
               ],
             ),

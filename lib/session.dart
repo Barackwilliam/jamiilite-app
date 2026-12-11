@@ -12,7 +12,7 @@ class Session extends ChangeNotifier {
   final Api api;
   final FlutterSecureStorage _storage;
   Map<String, dynamic>? owner;
-  String lang = 'sw';
+  String lang = 'en';
   bool ready = false;
 
   bool get signedIn => api.token != null;
@@ -25,7 +25,7 @@ class Session extends ChangeNotifier {
       api.token = null;
     }
     final prefs = await SharedPreferences.getInstance();
-    lang = prefs.getString('lang') ?? 'sw';
+    lang = prefs.getString('lang') ?? 'en';
     _syncMessages();
     ready = true;
     notifyListeners();

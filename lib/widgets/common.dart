@@ -184,9 +184,12 @@ class EmptyState extends StatelessWidget {
 
 /// Inapakia data, inaonyesha kosa na kitufe cha "Jaribu tena", na inavuta kuonyesha upya.
 class Loader<T> extends StatefulWidget {
-  const Loader({super.key, required this.load, required this.builder});
+  const Loader({super.key, required this.load, required this.builder, this.refreshToken});
 
   final Future<T> Function() load;
+
+  /// Ikibadilika (mfano toleo la LiveFeed), data inapakiwa upya kimya kimya bila spinner.
+  final Object? refreshToken;
   final Widget Function(BuildContext context, T data, Future<void> Function() reload) builder;
 
   @override
@@ -202,6 +205,12 @@ class LoaderState<T> extends State<Loader<T>> {
   void initState() {
     super.initState();
     reload();
+  }
+
+  @override
+  void didUpdateWidget(covariant Loader<T> oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.refreshToken != widget.refreshToken && _data != null) reload();
   }
 
   Future<void> reload() async {

@@ -8,6 +8,7 @@ import '../api.dart';
 import '../session.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import '../widgets/kit.dart';
 import '../widgets/ui.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -108,11 +109,19 @@ class _LoginScreenState extends State<LoginScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(s.t('Karibu tena'), style: headline.copyWith(fontSize: 26, color: Colors.white)),
+                Text(
+                  s.t('Karibu tena'),
+                  textAlign: TextAlign.center,
+                  style: headline.copyWith(fontSize: 26, color: Colors.white),
+                ),
                 const SizedBox(height: 6),
-                Text(s.t('Ingia kuona mauzo ya WiFi yako'), style: const TextStyle(color: Color(0xFF9AA8C7), fontSize: 14.5)),
+                Text(
+                  s.t('Ingia kuona mauzo ya WiFi yako'),
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: Color(0xFF9AA8C7), fontSize: 14.5),
+                ),
                 const SizedBox(height: 24),
-                _Field(
+                AppField(
                   controller: _phone,
                   label: s.t('Namba ya simu'),
                   hint: '0712 345 678',
@@ -122,7 +131,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   action: TextInputAction.next,
                 ),
                 const SizedBox(height: 14),
-                _Field(
+                AppField(
                   controller: _password,
                   label: s.t('Password'),
                   hint: '••••••••',
@@ -147,7 +156,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                 ),
                 const SizedBox(height: 22),
-                _GoldButton(label: s.t('Ingia'), busy: _busy, onTap: _submit),
+                GoldButton(label: s.t('Ingia'), busy: _busy, onTap: _submit),
                 const SizedBox(height: 18),
                 Row(
                   children: [
@@ -304,186 +313,6 @@ class _HaloLogoState extends State<_HaloLogo> with SingleTickerProviderStateMixi
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(d * .26),
           border: Border.all(color: const Color(0xFF3FA2FF).withValues(alpha: (1 - p) * .35), width: 1.2),
-        ),
-      ),
-    );
-  }
-}
-
-/// Sehemu ya kuandika: kioo, na mpaka wa dhahabu unaowaka ukiigusa.
-class _Field extends StatefulWidget {
-  const _Field({
-    required this.controller,
-    required this.label,
-    required this.icon,
-    this.hint,
-    this.keyboard,
-    this.autofill,
-    this.action,
-    this.obscure = false,
-    this.onSubmitted,
-    this.trailing,
-  });
-
-  final TextEditingController controller;
-  final String label;
-  final String? hint;
-  final IconData icon;
-  final TextInputType? keyboard;
-  final String? autofill;
-  final TextInputAction? action;
-  final bool obscure;
-  final ValueChanged<String>? onSubmitted;
-  final Widget? trailing;
-
-  @override
-  State<_Field> createState() => _FieldState();
-}
-
-class _FieldState extends State<_Field> {
-  final _focus = FocusNode();
-
-  @override
-  void initState() {
-    super.initState();
-    _focus.addListener(() => setState(() {}));
-  }
-
-  @override
-  void dispose() {
-    _focus.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final on = _focus.hasFocus;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(left: 4, bottom: 8),
-          child: Text(
-            widget.label,
-            style: TextStyle(color: on ? Brand.yellow : const Color(0xFFB4C0DA), fontSize: 13, fontWeight: FontWeight.w600),
-          ),
-        ),
-        AnimatedContainer(
-          duration: const Duration(milliseconds: 220),
-          height: 58,
-          decoration: BoxDecoration(
-            color: Colors.black.withValues(alpha: on ? .30 : .22),
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: on ? Brand.yellow.withValues(alpha: .85) : Colors.white.withValues(alpha: .09), width: on ? 1.4 : 1),
-            boxShadow: on ? [BoxShadow(color: Brand.orange.withValues(alpha: .22), blurRadius: 18, spreadRadius: -4)] : null,
-          ),
-          child: Row(
-            children: [
-              const SizedBox(width: 16),
-              Icon(widget.icon, size: 21, color: on ? Brand.yellow : const Color(0xFF8A98B3)),
-              const SizedBox(width: 12),
-              Expanded(
-                child: TextField(
-                  controller: widget.controller,
-                  focusNode: _focus,
-                  obscureText: widget.obscure,
-                  keyboardType: widget.keyboard,
-                  textInputAction: widget.action,
-                  autofillHints: widget.autofill == null ? null : [widget.autofill!],
-                  onSubmitted: widget.onSubmitted,
-                  cursorColor: Brand.yellow,
-                  style: const TextStyle(fontSize: 16.5, color: Colors.white, letterSpacing: .4),
-                  decoration: InputDecoration(
-                    isCollapsed: true,
-                    filled: false,
-                    border: InputBorder.none,
-                    enabledBorder: InputBorder.none,
-                    focusedBorder: InputBorder.none,
-                    hintText: widget.hint,
-                    hintStyle: TextStyle(color: Colors.white.withValues(alpha: .28)),
-                  ),
-                ),
-              ),
-              if (widget.trailing != null) widget.trailing! else const SizedBox(width: 16),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-/// Kitufe cha dhahabu chenye mng'ao unaopita juu yake.
-class _GoldButton extends StatefulWidget {
-  const _GoldButton({required this.label, required this.onTap, this.busy = false});
-
-  final String label;
-  final VoidCallback onTap;
-  final bool busy;
-
-  @override
-  State<_GoldButton> createState() => _GoldButtonState();
-}
-
-class _GoldButtonState extends State<_GoldButton> with SingleTickerProviderStateMixin {
-  late final _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 2600))..repeat();
-  bool _down = false;
-
-  @override
-  void dispose() {
-    _c.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    const ink = Color(0xFF2A1702);
-    return GestureDetector(
-      onTapDown: (_) => setState(() => _down = true),
-      onTapCancel: () => setState(() => _down = false),
-      onTapUp: (_) => setState(() => _down = false),
-      onTap: widget.busy ? null : widget.onTap,
-      child: AnimatedScale(
-        scale: _down ? .97 : 1,
-        duration: const Duration(milliseconds: 120),
-        child: Container(
-          height: 58,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(18),
-            gradient: const LinearGradient(colors: [Color(0xFFFFD45C), Brand.yellow, Brand.orange2], stops: [0, .45, 1]),
-            boxShadow: [BoxShadow(color: Brand.orange.withValues(alpha: .5), blurRadius: 28, offset: const Offset(0, 12), spreadRadius: -12)],
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: Stack(
-            alignment: Alignment.center,
-            children: [
-              AnimatedBuilder(
-                animation: _c,
-                builder: (_, _) => Positioned.fill(
-                  child: FractionalTranslation(
-                    translation: Offset(-1.2 + 2.4 * Curves.easeInOut.transform((_c.value * 1.6).clamp(0, 1)), 0),
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: [Colors.white.withValues(alpha: 0), Colors.white.withValues(alpha: .35), Colors.white.withValues(alpha: 0)],
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              widget.busy
-                  ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.5, color: ink))
-                  : Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(widget.label, style: headline.copyWith(fontSize: 17, color: ink)),
-                        const SizedBox(width: 10),
-                        const Icon(Icons.arrow_forward_rounded, color: ink, size: 20),
-                      ],
-                    ),
-            ],
-          ),
         ),
       ),
     );

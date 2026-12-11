@@ -14,6 +14,7 @@ class ApiException implements Exception {
   final Map<String, String> fields;
 
   bool get unauthorized => status == 401;
+  bool get network => status == 0;
 
   @override
   String toString() => message;
@@ -25,7 +26,7 @@ class Api {
 
   final http.Client _http;
   String? token;
-  String lang = 'sw';
+  String lang = 'en';
   String networkError = 'No connection. Check your internet.';
   String genericError = 'Something went wrong. Try again.';
 

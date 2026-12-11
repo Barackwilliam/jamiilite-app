@@ -1,6 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'live.dart';
 import 'screens/events.dart';
+import 'screens/notifications.dart' show NotificationsScreen;
+import 'screens/packages.dart';
+import 'screens/sales.dart';
+import 'screens/wallet.dart';
 import 'screens/home.dart';
 import 'screens/lock.dart';
 import 'screens/login.dart';
@@ -20,19 +25,28 @@ String get showcaseScreen => _showcase ? (Uri.base.queryParameters['screen'] ?? 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   final session = Session()..load();
-  runApp(JamiiLiteApp(session: session));
+  runApp(
+    JamiiLiteApp(
+      session: session,
+      live: LiveFeed(session, seedForShowcase: _showcase),
+    ),
+  );
 }
 
 class JamiiLiteApp extends StatelessWidget {
-  const JamiiLiteApp({super.key, required this.session});
+  const JamiiLiteApp({super.key, required this.session, required this.live});
 
   final Session session;
+  final LiveFeed live;
 
   @override
   Widget build(BuildContext context) {
     return AppScope(
       session: session,
-      child: MaterialApp(title: 'JamiiLite 5G', debugShowCheckedModeBanner: false, theme: buildTheme(), home: const _Root()),
+      child: LiveScope(
+        feed: live,
+        child: MaterialApp(title: 'JamiiLite 5G', debugShowCheckedModeBanner: false, theme: buildTheme(), home: const _Root()),
+      ),
     );
   }
 }
@@ -74,15 +88,48 @@ class HomeShell extends StatefulWidget {
 }
 
 class _HomeShellState extends State<HomeShell> {
-  int _tab = showcaseScreen == 'events' ? 1 : 0;
+  int _tab = const {'events': 1, 'vouchers': 2, 'routers': 3, 'more': 4}[showcaseScreen] ?? 0;
 
   late final AppLifecycleListener _lifecycle;
+  LiveFeed? _live;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_live != null) return;
+    final s = AppScope.of(context);
+    _live = LiveScope.of(context)
+      ..onNote = (n) {
+        if (!mounted) return;
+        showNotice(
+          context,
+          n.kind == NoteKind.routerDown ? NoticeKind.error : (n.kind == NoteKind.sale ? NoticeKind.success : NoticeKind.info),
+          n.title,
+          message: n.body,
+          action: s.t('Ona arifa'),
+          onAction: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const NotificationsScreen())),
+        );
+      };
+    _live!.start();
+  }
 
   @override
   void initState() {
     super.initState();
     // Sasisho: app ikifunguliwa na ikirudi mbele (si zaidi ya mara moja kila saa 6).
-    WidgetsBinding.instance.addPostFrameCallback((_) => _check());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _check();
+      // Picha za skrini tu (SHOWCASE): fungua ukurasa wa ndani moja kwa moja.
+      final page = switch (showcaseScreen) {
+        'wallet' => const WalletScreen(),
+        'packages' => const PackagesScreen(),
+        'sales' => const SalesScreen(),
+        'notifications' => const NotificationsScreen(),
+        'router' => RouterDetailScreen(id: int.tryParse(Uri.base.queryParameters['id'] ?? '') ?? 1),
+        _ => null,
+      };
+      if (_showcase && page != null) Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
+    });
     if (showcaseScreen == 'error') {
       Future.delayed(const Duration(milliseconds: 1500), () {
         if (!mounted) return;
@@ -96,7 +143,13 @@ class _HomeShellState extends State<HomeShell> {
         );
       });
     }
-    _lifecycle = AppLifecycleListener(onResume: _check);
+    _lifecycle = AppLifecycleListener(
+      onResume: () {
+        _check();
+        _live?.resume();
+      },
+      onPause: () => _live?.pause(),
+    );
   }
 
   void _check() {
@@ -106,6 +159,9 @@ class _HomeShellState extends State<HomeShell> {
   @override
   void dispose() {
     _lifecycle.dispose();
+    _live
+      ?..onNote = null
+      ..stop();
     super.dispose();
   }
 
@@ -115,7 +171,7 @@ class _HomeShellState extends State<HomeShell> {
     final pages = [
       HomeScreen(onOpenTab: (i) => setState(() => _tab = i), offlineSince: showcaseScreen == 'offline' ? '01:42' : null),
       const EventsScreen(),
-      const VouchersScreen(),
+      VouchersScreen(onOpenTab: (i) => setState(() => _tab = i)),
       const RoutersScreen(),
       const MoreScreen(),
     ];
