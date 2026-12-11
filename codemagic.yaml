@@ -13,7 +13,7 @@ workflows:
     max_build_duration: 40
     environment:
       flutter: stable
-      java: 17
+      java: 21   # lint ya plugin za Firebase inahitaji JDK 21 (List.removeLast)
       groups:
         - keystore
         - supabase
