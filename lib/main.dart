@@ -202,11 +202,18 @@ class _HomeShellState extends State<HomeShell> {
         // Mauzo: LiveFeed inayaona na kuonyesha ujumbe wake. Mengine: onyesha hapa.
         if (kind == 'sale') {
           _live?.refresh();
+        } else if (kind == 'update') {
+          // Toleo jipya: onyesha karatasi ya kusasisha moja kwa moja.
+          _check(force: true);
         } else if (title.isNotEmpty) {
           showNotice(context, NoticeKind.info, title, message: body.isEmpty ? null : body);
         }
       }
       ..onOpen = (kind) {
+        if (kind == 'update') {
+          WidgetsBinding.instance.addPostFrameCallback((_) => _check(force: true));
+          return;
+        }
         final page = switch (kind) {
           'sale' => const SalesScreen(),
           'withdrawal' => const WalletScreen(),
@@ -280,8 +287,8 @@ class _HomeShellState extends State<HomeShell> {
     if (yes && mounted) await setupPin(context, lock);
   }
 
-  void _check() {
-    if (mounted) checkForUpdate(context, AppScope.of(context));
+  void _check({bool force = false}) {
+    if (mounted) checkForUpdate(context, AppScope.of(context), force: force);
   }
 
   @override

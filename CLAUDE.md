@@ -44,6 +44,7 @@ flutter build web --no-web-resources-cdn --dart-define=API_BASE=http://127.0.0.1
 - FLAG_SECURE inawaka tu kufuli ikiwa imewashwa, kwa sababu wamiliki wengine wanahitaji screenshots (mfano kutuma msaada).
 - `MainActivity` ni `FlutterFragmentActivity` na theme ni AppCompat, kwa sababu local_auth inavihitaji.
 - Build ya majaribio: anzisha build kwa API na `PUBLISH=false`; APK haipakiwi website.
+- Toleo jipya likipakiwa, Codemagic inaita `app/announce/`: simu zote zinapata arifa (`kind=update`), na kuigusa kunafungua karatasi ya kusasisha.
 - `min_version` ikiwa juu ya toleo lililosakinishwa, sasisho ni la lazima (karatasi haifungiki).
 
 ## ✅ Hali

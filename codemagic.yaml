@@ -77,6 +77,8 @@ workflows:
           JSON
           $S3 cp latest.json "s3://$SUPABASE_STORAGE_BUCKET/app/latest.json" --content-type application/json --cache-control no-cache
           echo "Toleo $VERSION ($BUILD_NUMBER) limechapishwa: $KEY"
+          # Arifa kwa simu zote za wamiliki: "Toleo jipya liko tayari". Ikishindwa, build haivunjiki.
+          curl -s -m 60 -X POST "$API_BASE/api/v1/app/announce/" || echo "ONYO: tangazo la toleo halikufika"
     artifacts:
       - build/app/outputs/flutter-apk/jamiilite-5g.apk
       - build/app/outputs/mapping/release/mapping.txt
