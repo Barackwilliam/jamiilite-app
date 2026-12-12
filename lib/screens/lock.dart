@@ -87,10 +87,10 @@ class _LockScreenState extends State<LockScreen> with TickerProviderStateMixin {
   Widget build(BuildContext context) {
     final s = AppScope.of(context);
     return Scaffold(
-      backgroundColor: Brand.night,
+      backgroundColor: Brand.bg,
       body: Stack(
         children: [
-          const Positioned.fill(
+          Positioned.fill(
             child: DecoratedBox(decoration: BoxDecoration(gradient: Brand.background)),
           ),
           // Mwanga laini nyuma ya sensor
@@ -102,7 +102,7 @@ class _LockScreenState extends State<LockScreen> with TickerProviderStateMixin {
                   gradient: RadialGradient(
                     center: const Alignment(0, .15),
                     radius: .75 + .08 * _breathe.value,
-                    colors: [Brand.orange.withValues(alpha: .16), Brand.orange.withValues(alpha: 0)],
+                    colors: [Brand.accent.withValues(alpha: .16), Brand.accent.withValues(alpha: 0)],
                   ),
                 ),
               ),
@@ -111,7 +111,14 @@ class _LockScreenState extends State<LockScreen> with TickerProviderStateMixin {
           Positioned.fill(
             child: DecoratedBox(
               decoration: BoxDecoration(
-                gradient: RadialGradient(center: const Alignment(1, -1.2), radius: 1, colors: [const Color(0x55005AC8), const Color(0x00005AC8)]),
+                gradient: RadialGradient(
+                  center: const Alignment(1, -1.2),
+                  radius: 1,
+                  colors: [
+                    Brand.violet.withValues(alpha: Brand.dark ? .18 : .08),
+                    Brand.violet.withValues(alpha: 0),
+                  ],
+                ),
               ),
             ),
           ),
@@ -156,7 +163,7 @@ class _LockScreenState extends State<LockScreen> with TickerProviderStateMixin {
                             onPressed: _forgot,
                             child: Text(
                               s.t('Umesahau PIN?'),
-                              style: const TextStyle(color: Brand.muted, fontWeight: FontWeight.w600),
+                              style: TextStyle(color: Brand.muted, fontWeight: FontWeight.w600),
                             ),
                           )
                         : _GlassPill(icon: Icons.dialpad_rounded, label: s.t('Tumia PIN'), onTap: () => setState(() => _pin = true)),
@@ -195,11 +202,11 @@ class _LockScreenState extends State<LockScreen> with TickerProviderStateMixin {
                         shape: BoxShape.circle,
                         gradient: SweepGradient(
                           colors: [
-                            Brand.orange.withValues(alpha: 0),
-                            Brand.orange.withValues(alpha: 0),
-                            Brand.yellow.withValues(alpha: .9),
-                            Brand.orange2,
-                            Brand.orange.withValues(alpha: 0),
+                            Brand.accent.withValues(alpha: 0),
+                            Brand.accent.withValues(alpha: 0),
+                            Brand.accent.withValues(alpha: .9),
+                            Brand.violet,
+                            Brand.accent.withValues(alpha: 0),
                           ],
                           stops: const [0, .45, .75, .9, 1],
                         ),
@@ -210,7 +217,7 @@ class _LockScreenState extends State<LockScreen> with TickerProviderStateMixin {
                 Container(
                   width: 170,
                   height: 170,
-                  decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0xFF071530)),
+                  decoration: BoxDecoration(shape: BoxShape.circle, color: Brand.bg),
                 ),
                 Container(
                   width: 128,
@@ -220,10 +227,10 @@ class _LockScreenState extends State<LockScreen> with TickerProviderStateMixin {
                     gradient: LinearGradient(
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
-                      colors: [Colors.white.withValues(alpha: .10), Colors.white.withValues(alpha: .02)],
+                      colors: [Brand.fg.withValues(alpha: .10), Brand.fg.withValues(alpha: .02)],
                     ),
-                    border: Border.all(color: Colors.white.withValues(alpha: .10)),
-                    boxShadow: [BoxShadow(color: Brand.orange.withValues(alpha: .25), blurRadius: 40, spreadRadius: -6)],
+                    border: Border.all(color: Brand.fg.withValues(alpha: .10)),
+                    boxShadow: [BoxShadow(color: Brand.accent.withValues(alpha: .25), blurRadius: 40, spreadRadius: -6)],
                   ),
                   child: ShaderMask(
                     shaderCallback: (r) => Brand.grad.createShader(r),
@@ -321,9 +328,9 @@ class _PinPadState extends State<PinPad> with SingleTickerProviderStateMixin {
                   gradient: LinearGradient(
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
-                    colors: [Colors.white.withValues(alpha: .09), Colors.white.withValues(alpha: .03)],
+                    colors: [Brand.fg.withValues(alpha: .09), Brand.fg.withValues(alpha: .03)],
                   ),
-                  border: Border.all(color: Colors.white.withValues(alpha: .09)),
+                  border: Border.all(color: Brand.fg.withValues(alpha: .09)),
                 ),
           child: Center(
             child: child ?? Text(label, style: headline.copyWith(fontSize: 27, fontWeight: FontWeight.w700, letterSpacing: 0)),
@@ -345,7 +352,7 @@ class _PinPadState extends State<PinPad> with SingleTickerProviderStateMixin {
             error ?? widget.title,
             key: ValueKey(error ?? widget.title),
             textAlign: TextAlign.center,
-            style: headline.copyWith(fontSize: 17, letterSpacing: 0, color: error != null ? const Color(0xFFFF6B6B) : Brand.text),
+            style: headline.copyWith(fontSize: 17, letterSpacing: 0, color: error != null ? Brand.red : Brand.text),
           ),
         ),
         if (widget.subtitle != null && error == null) ...[
@@ -355,7 +362,7 @@ class _PinPadState extends State<PinPad> with SingleTickerProviderStateMixin {
             child: Text(
               widget.subtitle!,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: Brand.muted, fontSize: 13.5, height: 1.4),
+              style: TextStyle(color: Brand.muted, fontSize: 13.5, height: 1.4),
             ),
           ),
         ],
@@ -376,7 +383,7 @@ class _PinPadState extends State<PinPad> with SingleTickerProviderStateMixin {
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(99),
                     gradient: i < _entered.length ? Brand.grad : null,
-                    color: i < _entered.length ? null : (error != null ? const Color(0x66FF6B6B) : Colors.white.withValues(alpha: .14)),
+                    color: i < _entered.length ? null : (error != null ? const Color(0x66FF6B6B) : Brand.fg.withValues(alpha: .14)),
                   ),
                 ),
             ],
@@ -406,7 +413,7 @@ class _PinPadState extends State<PinPad> with SingleTickerProviderStateMixin {
             _key('0'),
             _key(
               '',
-              child: const Icon(Icons.backspace_outlined, size: 26, color: Brand.muted),
+              child: Icon(Icons.backspace_outlined, size: 26, color: Brand.muted),
               onTap: _back,
             ),
           ],
@@ -425,9 +432,9 @@ class _PinPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Brand.night,
+      backgroundColor: Brand.bg,
       body: DecoratedBox(
-        decoration: const BoxDecoration(gradient: Brand.background),
+        decoration: BoxDecoration(gradient: Brand.background),
         child: SafeArea(
           child: Column(
             children: [
@@ -570,9 +577,9 @@ class _GlassPill extends StatelessWidget {
         child: Ink(
           padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 13),
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: .07),
+            color: Brand.fg.withValues(alpha: .07),
             borderRadius: BorderRadius.circular(99),
-            border: Border.all(color: Colors.white.withValues(alpha: .12)),
+            border: Border.all(color: Brand.fg.withValues(alpha: .12)),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,

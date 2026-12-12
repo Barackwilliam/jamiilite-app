@@ -10,8 +10,8 @@ import '../widgets/ui.dart';
 (Color, IconData) noteStyle(NoteKind k) => switch (k) {
   NoteKind.sale => (Brand.green, Icons.payments_rounded),
   NoteKind.routerUp => (Brand.cyan, Icons.router_rounded),
-  NoteKind.routerDown => (const Color(0xFFFF6B6B), Icons.portable_wifi_off_rounded),
-  NoteKind.info => (Brand.yellow, Icons.campaign_rounded),
+  NoteKind.routerDown => (Brand.red, Icons.portable_wifi_off_rounded),
+  NoteKind.info => (Brand.accent, Icons.campaign_rounded),
 };
 
 /// Kituo cha arifa: mauzo mapya na mabadiliko ya routers, mapya juu.
@@ -77,7 +77,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
               children: [
                 EmptyHero(
                   icon: Icons.notifications_active_rounded,
-                  color: const Color(0xFFB18CFF),
+                  color: Brand.violet,
                   title: s.t('Hakuna arifa bado'),
                   text: s.t('Mteja akilipa, au router ikizima au kuwaka, utaona hapa papo hapo.'),
                 ),
@@ -120,10 +120,10 @@ class NoteRow extends StatelessWidget {
               children: [
                 Text(
                   note.title,
-                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 14.5),
+                  style: TextStyle(color: Brand.text, fontWeight: FontWeight.w700, fontSize: 14.5),
                 ),
                 const SizedBox(height: 3),
-                Text(note.body, style: const TextStyle(color: soft, fontSize: 12.5, height: 1.35)),
+                Text(note.body, style: TextStyle(color: soft, fontSize: 12.5, height: 1.35)),
               ],
             ),
           ),
@@ -131,7 +131,7 @@ class NoteRow extends StatelessWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              Text(DateFormat('HH:mm').format(note.when), style: const TextStyle(color: soft, fontSize: 12)),
+              Text(DateFormat('HH:mm').format(note.when), style: TextStyle(color: soft, fontSize: 12)),
               if (!note.read) ...[
                 const SizedBox(height: 8),
                 Container(
@@ -139,8 +139,8 @@ class NoteRow extends StatelessWidget {
                   height: 8,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: Brand.yellow,
-                    boxShadow: [BoxShadow(color: Brand.yellow.withValues(alpha: .8), blurRadius: 6)],
+                    color: Brand.accent,
+                    boxShadow: [BoxShadow(color: Brand.accent.withValues(alpha: .8), blurRadius: 6)],
                   ),
                 ),
               ],

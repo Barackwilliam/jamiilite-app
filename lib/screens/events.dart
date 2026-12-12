@@ -12,8 +12,8 @@ import '../widgets/ui.dart';
 (Color, IconData) eventStyle(SysEvent e) => switch (e.kind) {
   EventKind.sale => (Brand.green, Icons.south_west_rounded),
   EventKind.routerUp => (Brand.cyan, Icons.router_rounded),
-  EventKind.routerDown => (const Color(0xFFFF6B6B), Icons.portable_wifi_off_rounded),
-  EventKind.withdrawal => (Brand.yellow, Icons.north_east_rounded),
+  EventKind.routerDown => (Brand.red, Icons.portable_wifi_off_rounded),
+  EventKind.withdrawal => (Brand.accent, Icons.north_east_rounded),
 };
 
 class EventTile extends StatelessWidget {
@@ -46,7 +46,7 @@ class EventTile extends StatelessWidget {
                 ),
                 if (!last)
                   Expanded(
-                    child: Container(width: 1.5, margin: const EdgeInsets.symmetric(vertical: 4), color: Colors.white.withValues(alpha: .08)),
+                    child: Container(width: 1.5, margin: const EdgeInsets.symmetric(vertical: 4), color: Brand.fg.withValues(alpha: .08)),
                   ),
               ],
             ),
@@ -64,7 +64,7 @@ class EventTile extends StatelessWidget {
                       children: [
                         Text(event.title, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14.5)),
                         const SizedBox(height: 3),
-                        Text(event.subtitle, style: const TextStyle(color: Brand.muted, fontSize: 12.5, height: 1.3)),
+                        Text(event.subtitle, style: TextStyle(color: Brand.muted, fontSize: 12.5, height: 1.3)),
                       ],
                     ),
                   ),
@@ -78,7 +78,7 @@ class EventTile extends StatelessWidget {
                           style: headline.copyWith(fontSize: 14.5, color: amount >= 0 ? Brand.green : Brand.text),
                         ),
                       const SizedBox(height: 3),
-                      Text(DateFormat('HH:mm').format(event.when), style: const TextStyle(color: Brand.muted, fontSize: 11.5)),
+                      Text(DateFormat('HH:mm').format(event.when), style: TextStyle(color: Brand.muted, fontSize: 11.5)),
                     ],
                   ),
                 ],
@@ -145,7 +145,7 @@ class _EventsScreenState extends State<EventsScreen> {
             const SizedBox(height: 6),
             Text(
               '${todaySales.length} ${s.t('mauzo leo')} · ${tsh(todaySales.fold<num>(0, (a, e) => a + (e.amount ?? 0)))}',
-              style: const TextStyle(color: Brand.muted),
+              style: TextStyle(color: Brand.muted),
             ),
             const SizedBox(height: 16),
             SizedBox(
@@ -163,14 +163,13 @@ class _EventsScreenState extends State<EventsScreen> {
                       padding: const EdgeInsets.symmetric(horizontal: 16),
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
-                        gradient: on ? Brand.grad : null,
-                        color: on ? null : Colors.white.withValues(alpha: .05),
+                        color: on ? Brand.pill : Brand.card,
                         borderRadius: BorderRadius.circular(99),
-                        border: Border.all(color: on ? Colors.transparent : Brand.line),
+                        border: Border.all(color: on ? Brand.pill : Brand.line),
                       ),
                       child: Text(
                         s.t(_filters[i]),
-                        style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: on ? const Color(0xFF2A1702) : Brand.text),
+                        style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: on ? Brand.onPill : Brand.text),
                       ),
                     ),
                   );
@@ -187,7 +186,7 @@ class _EventsScreenState extends State<EventsScreen> {
                 padding: const EdgeInsets.fromLTRB(4, 22, 4, 12),
                 child: Text(
                   entry.key.toUpperCase(),
-                  style: const TextStyle(color: Brand.muted, fontWeight: FontWeight.w700, fontSize: 11.5, letterSpacing: 1.2),
+                  style: TextStyle(color: Brand.muted, fontWeight: FontWeight.w700, fontSize: 11.5, letterSpacing: 1.2),
                 ),
               ),
               Glass(

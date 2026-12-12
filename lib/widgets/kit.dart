@@ -7,9 +7,9 @@ import '../theme.dart';
 import 'ui.dart';
 
 /// Vipande vya UI ya premium vinavyotumika kila ukurasa, ili app yote iwe na muonekano mmoja.
-
-const ink = Color(0xFF2A1702);
-const soft = Color(0xFF9AA8C7);
+/// Maandishi juu ya kitufe kikuu (kidonge), na maandishi hafifu.
+Color get ink => Brand.onPill;
+Color get soft => Brand.muted;
 
 /// Kichwa cha kichupo: jina kubwa, maelezo mafupi, na kitufe upande wa kulia.
 class TabHeader extends StatelessWidget {
@@ -30,8 +30,8 @@ class TabHeader extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: headline.copyWith(fontSize: 28, color: Colors.white, height: 1.1)),
-                if (subtitle != null) ...[const SizedBox(height: 5), Text(subtitle!, style: const TextStyle(color: soft, fontSize: 14))],
+                Text(title, style: headline.copyWith(fontSize: 30, color: Brand.text, height: 1.1)),
+                if (subtitle != null) ...[const SizedBox(height: 5), Text(subtitle!, style: TextStyle(color: soft, fontSize: 14))],
               ],
             ),
           ),
@@ -54,38 +54,28 @@ class SubPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF020928),
-      body: DecoratedBox(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF06164A), Color(0xFF020928), Color(0xFF01051A)]),
-        ),
-        child: DecoratedBox(
-          decoration: const BoxDecoration(
-            gradient: RadialGradient(center: Alignment(.8, -1.05), radius: 1.0, colors: [Color(0x552C6BFF), Color(0x002C6BFF)]),
-          ),
-          child: SafeArea(
-            bottom: false,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(14, 8, 14, 0),
-                  child: Row(
-                    children: [
-                      GlassIcon(icon: Icons.arrow_back_rounded, onTap: () => Navigator.of(context).maybePop()),
-                      const Spacer(),
-                      ?action,
-                    ],
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
-                  child: TabHeader(title: title, subtitle: subtitle),
-                ),
-                Expanded(child: child),
-              ],
+      backgroundColor: Brand.bg,
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+              child: Row(
+                children: [
+                  GlassIcon(icon: Icons.arrow_back_rounded, onTap: () => Navigator.of(context).maybePop()),
+                  const Spacer(),
+                  ?action,
+                ],
+              ),
             ),
-          ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+              child: TabHeader(title: title, subtitle: subtitle),
+            ),
+            Expanded(child: child),
+          ],
         ),
       ),
     );
@@ -94,12 +84,12 @@ class SubPage extends StatelessWidget {
 
 /// Kitufe cha duara cha kioo (kurudi, arifa, kuongeza).
 class GlassIcon extends StatelessWidget {
-  const GlassIcon({super.key, required this.icon, required this.onTap, this.badge = 0, this.color = Colors.white, this.size = 46});
+  const GlassIcon({super.key, required this.icon, required this.onTap, this.badge = 0, this.color, this.size = 46});
 
   final IconData icon;
   final VoidCallback onTap;
   final int badge;
-  final Color color;
+  final Color? color;
   final double size;
 
   @override
@@ -117,10 +107,11 @@ class GlassIcon extends StatelessWidget {
             height: size,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: Colors.white.withValues(alpha: .07),
-              border: Border.all(color: Colors.white.withValues(alpha: .12)),
+              color: Brand.card,
+              border: Border.all(color: Brand.line),
+              boxShadow: Brand.shadow,
             ),
-            child: Icon(icon, color: color, size: size * .48),
+            child: Icon(icon, color: color ?? Brand.text, size: size * .46),
           ),
           if (badge > 0)
             Positioned(
@@ -132,13 +123,13 @@ class GlassIcon extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 5),
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  gradient: Brand.grad,
+                  color: Brand.red,
                   borderRadius: BorderRadius.circular(99),
-                  border: Border.all(color: const Color(0xFF041140), width: 2),
+                  border: Border.all(color: Brand.bg, width: 2),
                 ),
                 child: Text(
                   badge > 9 ? '9+' : '$badge',
-                  style: const TextStyle(color: ink, fontSize: 10.5, fontWeight: FontWeight.w800),
+                  style: const TextStyle(color: Colors.white, fontSize: 10.5, fontWeight: FontWeight.w800),
                 ),
               ),
             ),
@@ -208,7 +199,7 @@ class _AppFieldState extends State<AppField> {
   Widget build(BuildContext context) {
     final on = _focus.hasFocus;
     final bad = widget.error != null;
-    final accent = bad ? const Color(0xFFFF6B6B) : Brand.yellow;
+    final accent = bad ? Brand.red : Brand.accent;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -216,26 +207,26 @@ class _AppFieldState extends State<AppField> {
           padding: const EdgeInsets.only(left: 4, bottom: 8),
           child: Text(
             widget.label,
-            style: TextStyle(color: bad ? accent : (on ? Brand.yellow : const Color(0xFFB4C0DA)), fontSize: 13, fontWeight: FontWeight.w600),
+            style: TextStyle(color: bad ? accent : (on ? Brand.text : Brand.text2), fontSize: 13, fontWeight: FontWeight.w600),
           ),
         ),
         AnimatedContainer(
           duration: const Duration(milliseconds: 220),
           height: widget.big ? 68 : 58,
           decoration: BoxDecoration(
-            color: Colors.black.withValues(alpha: on ? .30 : .22),
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: (on || bad) ? accent.withValues(alpha: .85) : Colors.white.withValues(alpha: .09), width: on ? 1.4 : 1),
-            boxShadow: on ? [BoxShadow(color: accent.withValues(alpha: .2), blurRadius: 18, spreadRadius: -4)] : null,
+            color: on ? Brand.card : Brand.well,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: (on || bad) ? accent : Brand.line, width: on ? 1.5 : 1),
+            boxShadow: on ? [BoxShadow(color: accent.withValues(alpha: .18), blurRadius: 18, spreadRadius: -4)] : null,
           ),
           child: Row(
             children: [
               const SizedBox(width: 16),
-              if (widget.icon != null) ...[Icon(widget.icon, size: 21, color: on ? Brand.yellow : const Color(0xFF8A98B3)), const SizedBox(width: 12)],
+              if (widget.icon != null) ...[Icon(widget.icon, size: 21, color: on ? Brand.accent : Brand.muted), const SizedBox(width: 12)],
               if (widget.prefix != null) ...[
                 Text(
                   widget.prefix!,
-                  style: TextStyle(color: Colors.white.withValues(alpha: .5), fontSize: widget.big ? 22 : 16.5, fontWeight: FontWeight.w700),
+                  style: TextStyle(color: Brand.muted, fontSize: widget.big ? 22 : 16.5, fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(width: 8),
               ],
@@ -250,10 +241,8 @@ class _AppFieldState extends State<AppField> {
                   autofillHints: widget.autofill == null ? null : [widget.autofill!],
                   onSubmitted: widget.onSubmitted,
                   onChanged: widget.onChanged,
-                  cursorColor: Brand.yellow,
-                  style: widget.big
-                      ? headline.copyWith(fontSize: 24, color: Colors.white)
-                      : const TextStyle(fontSize: 16.5, color: Colors.white, letterSpacing: .4),
+                  cursorColor: Brand.accent,
+                  style: widget.big ? headline.copyWith(fontSize: 24, color: Brand.text) : TextStyle(fontSize: 16.5, color: Brand.text, letterSpacing: .3),
                   decoration: InputDecoration(
                     isCollapsed: true,
                     filled: false,
@@ -261,7 +250,7 @@ class _AppFieldState extends State<AppField> {
                     enabledBorder: InputBorder.none,
                     focusedBorder: InputBorder.none,
                     hintText: widget.hint,
-                    hintStyle: TextStyle(color: Colors.white.withValues(alpha: .28)),
+                    hintStyle: TextStyle(color: Brand.muted.withValues(alpha: .7)),
                   ),
                 ),
               ),
@@ -292,7 +281,7 @@ class _AppFieldState extends State<AppField> {
   }
 }
 
-/// Kitufe kikuu cha dhahabu chenye mng'ao unaopita juu yake.
+/// Kitufe kikuu: kidonge cheupe gizani (cheusi mwangani), kinabonyea kikiguswa.
 class GoldButton extends StatefulWidget {
   const GoldButton({super.key, required this.label, required this.onTap, this.busy = false, this.icon = Icons.arrow_forward_rounded, this.leading});
 
@@ -306,15 +295,8 @@ class GoldButton extends StatefulWidget {
   State<GoldButton> createState() => _GoldButtonState();
 }
 
-class _GoldButtonState extends State<GoldButton> with SingleTickerProviderStateMixin {
-  late final _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 2600))..repeat();
+class _GoldButtonState extends State<GoldButton> {
   bool _down = false;
-
-  @override
-  void dispose() {
-    _c.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -331,54 +313,42 @@ class _GoldButtonState extends State<GoldButton> with SingleTickerProviderStateM
           : null,
       child: AnimatedOpacity(
         duration: const Duration(milliseconds: 200),
-        opacity: widget.onTap == null ? .45 : 1,
+        opacity: widget.onTap == null ? .4 : 1,
         child: AnimatedScale(
           scale: _down ? .97 : 1,
           duration: const Duration(milliseconds: 120),
           child: Container(
             height: 58,
+            alignment: Alignment.center,
+            padding: const EdgeInsets.symmetric(horizontal: 20),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(18),
-              gradient: const LinearGradient(colors: [Color(0xFFFFD45C), Brand.yellow, Brand.orange2], stops: [0, .45, 1]),
-              boxShadow: [BoxShadow(color: Brand.orange.withValues(alpha: .5), blurRadius: 28, offset: const Offset(0, 12), spreadRadius: -12)],
-            ),
-            clipBehavior: Clip.antiAlias,
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                AnimatedBuilder(
-                  animation: _c,
-                  builder: (_, _) => Positioned.fill(
-                    child: FractionalTranslation(
-                      translation: Offset(-1.2 + 2.4 * Curves.easeInOut.transform((_c.value * 1.6).clamp(0, 1)), 0),
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            colors: [Colors.white.withValues(alpha: 0), Colors.white.withValues(alpha: .35), Colors.white.withValues(alpha: 0)],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
+              borderRadius: BorderRadius.circular(99),
+              color: Brand.pill,
+              boxShadow: [
+                BoxShadow(
+                  color: (Brand.dark ? Brand.accent : const Color(0xFF0B0F17)).withValues(alpha: Brand.dark ? .22 : .25),
+                  blurRadius: 28,
+                  offset: const Offset(0, 12),
+                  spreadRadius: -12,
                 ),
-                widget.busy
-                    ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.5, color: ink))
-                    : Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          if (widget.leading != null) ...[Icon(widget.leading, color: ink, size: 20), const SizedBox(width: 10)],
-                          Flexible(
-                            child: Text(
-                              widget.label,
-                              overflow: TextOverflow.ellipsis,
-                              style: headline.copyWith(fontSize: 16.5, color: ink),
-                            ),
-                          ),
-                          if (widget.icon != null && widget.leading == null) ...[const SizedBox(width: 10), Icon(widget.icon, color: ink, size: 20)],
-                        ],
-                      ),
               ],
             ),
+            child: widget.busy
+                ? SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.5, color: ink))
+                : Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (widget.leading != null) ...[Icon(widget.leading, color: ink, size: 20), const SizedBox(width: 10)],
+                      Flexible(
+                        child: Text(
+                          widget.label,
+                          overflow: TextOverflow.ellipsis,
+                          style: headline.copyWith(fontSize: 16.5, color: ink, fontWeight: FontWeight.w600, letterSpacing: -.1),
+                        ),
+                      ),
+                      if (widget.icon != null && widget.leading == null) ...[const SizedBox(width: 10), Icon(widget.icon, color: ink, size: 20)],
+                    ],
+                  ),
           ),
         ),
       ),
@@ -386,36 +356,37 @@ class _GoldButtonState extends State<GoldButton> with SingleTickerProviderStateM
   }
 }
 
-/// Kitufe cha pili: kioo chenye mpaka mwembamba.
+/// Kitufe cha pili: kidonge chenye mpaka mwembamba.
 class GhostButton extends StatelessWidget {
-  const GhostButton({super.key, required this.label, required this.onTap, this.icon, this.color = Colors.white, this.height = 52});
+  const GhostButton({super.key, required this.label, required this.onTap, this.icon, this.color, this.height = 54});
 
   final String label;
   final VoidCallback? onTap;
   final IconData? icon;
-  final Color color;
+  final Color? color;
   final double height;
 
   @override
   Widget build(BuildContext context) {
+    final c = color ?? Brand.text;
     return Material(
-      color: Colors.white.withValues(alpha: .04),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: Colors.white.withValues(alpha: .14)),
-      ),
+      color: Brand.card,
+      shape: StadiumBorder(side: BorderSide(color: color == null ? Brand.line : c.withValues(alpha: .35))),
       child: InkWell(
-        borderRadius: BorderRadius.circular(16),
+        customBorder: const StadiumBorder(),
         onTap: onTap,
         child: SizedBox(
           height: height,
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              if (icon != null) ...[Icon(icon, size: 19, color: color), const SizedBox(width: 9)],
-              Text(
-                label,
-                style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: color),
+              if (icon != null) ...[Icon(icon, size: 19, color: c), const SizedBox(width: 9)],
+              Flexible(
+                child: Text(
+                  label,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: c),
+                ),
               ),
             ],
           ),
@@ -445,19 +416,18 @@ class ChoicePill extends StatelessWidget {
         duration: const Duration(milliseconds: 180),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(14),
-          gradient: selected ? LinearGradient(colors: [Brand.yellow.withValues(alpha: .22), Brand.orange2.withValues(alpha: .12)]) : null,
-          color: selected ? null : Colors.white.withValues(alpha: .04),
-          border: Border.all(color: selected ? Brand.yellow : Colors.white.withValues(alpha: .10), width: selected ? 1.4 : 1),
+          borderRadius: BorderRadius.circular(16),
+          color: selected ? Brand.pill : Brand.card,
+          border: Border.all(color: selected ? Brand.pill : Brand.line),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
               label,
-              style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14, color: selected ? Brand.yellow : Colors.white),
+              style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14, color: selected ? Brand.onPill : Brand.text),
             ),
-            if (sub != null) Text(sub!, style: TextStyle(fontSize: 11.5, color: selected ? Brand.yellow.withValues(alpha: .8) : soft)),
+            if (sub != null) Text(sub!, style: TextStyle(fontSize: 11.5, color: selected ? Brand.onPill.withValues(alpha: .7) : soft)),
           ],
         ),
       ),
@@ -476,12 +446,12 @@ class Segmented extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 46,
+      height: 48,
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: Colors.black.withValues(alpha: .25),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.white.withValues(alpha: .08)),
+        color: Brand.card,
+        borderRadius: BorderRadius.circular(99),
+        border: Border.all(color: Brand.line),
       ),
       child: LayoutBuilder(
         builder: (context, box) {
@@ -496,7 +466,7 @@ class Segmented extends StatelessWidget {
                 bottom: 0,
                 width: w,
                 child: Container(
-                  decoration: BoxDecoration(gradient: Brand.grad, borderRadius: BorderRadius.circular(10)),
+                  decoration: BoxDecoration(color: Brand.pill, borderRadius: BorderRadius.circular(99)),
                 ),
               ),
               Row(
@@ -512,7 +482,7 @@ class Segmented extends StatelessWidget {
                         child: Center(
                           child: AnimatedDefaultTextStyle(
                             duration: const Duration(milliseconds: 200),
-                            style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13.5, color: i == index ? ink : soft, fontFamily: 'Inter'),
+                            style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5, color: i == index ? Brand.onPill : soft, fontFamily: 'Inter'),
                             child: Text(items[i]),
                           ),
                         ),
@@ -530,23 +500,23 @@ class Segmented extends StatelessWidget {
 
 /// Ikoni ndani ya mraba wa rangi laini.
 class IconTile extends StatelessWidget {
-  const IconTile({super.key, required this.icon, this.color = Brand.cyan, this.size = 44});
+  const IconTile({super.key, required this.icon, this.color, this.size = 44});
 
   final IconData icon;
-  final Color color;
+  final Color? color;
   final double size;
 
   @override
   Widget build(BuildContext context) {
+    final c = color ?? Brand.cyan;
     return Container(
       width: size,
       height: size,
       decoration: BoxDecoration(
-        gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [color.withValues(alpha: .26), color.withValues(alpha: .08)]),
-        borderRadius: BorderRadius.circular(size * .32),
-        border: Border.all(color: color.withValues(alpha: .25)),
+        color: c.withValues(alpha: Brand.dark ? .14 : .11),
+        borderRadius: BorderRadius.circular(size * .34),
       ),
-      child: Icon(icon, color: color, size: size * .5),
+      child: Icon(icon, color: c, size: size * .5),
     );
   }
 }
@@ -564,9 +534,8 @@ class StatusChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: .13),
+        color: color.withValues(alpha: Brand.dark ? .13 : .1),
         borderRadius: BorderRadius.circular(99),
-        border: Border.all(color: color.withValues(alpha: .3)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -575,11 +544,7 @@ class StatusChip extends StatelessWidget {
             Container(
               width: 6,
               height: 6,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: color,
-                boxShadow: [BoxShadow(color: color, blurRadius: 6)],
-              ),
+              decoration: BoxDecoration(shape: BoxShape.circle, color: color),
             ),
             const SizedBox(width: 6),
           ],
@@ -595,16 +560,17 @@ class StatusChip extends StatelessWidget {
 
 /// Hali tupu yenye pete laini kuzunguka ikoni, na hatua moja ya wazi.
 class EmptyHero extends StatelessWidget {
-  const EmptyHero({super.key, required this.icon, required this.title, this.text, this.action, this.color = Brand.cyan});
+  const EmptyHero({super.key, required this.icon, required this.title, this.text, this.action, this.color});
 
   final IconData icon;
   final String title;
   final String? text;
   final Widget? action;
-  final Color color;
+  final Color? color;
 
   @override
   Widget build(BuildContext context) {
+    final c = color ?? Brand.accent;
     return Glass(
       padding: const EdgeInsets.fromLTRB(22, 30, 22, 24),
       child: Column(
@@ -614,32 +580,28 @@ class EmptyHero extends StatelessWidget {
             height: 104,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              border: Border.all(color: color.withValues(alpha: .12)),
+              border: Border.all(color: c.withValues(alpha: .14), style: BorderStyle.solid),
             ),
             alignment: Alignment.center,
             child: Container(
-              width: 76,
-              height: 76,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: RadialGradient(colors: [color.withValues(alpha: .28), color.withValues(alpha: .06)]),
-                border: Border.all(color: color.withValues(alpha: .3)),
-              ),
-              child: Icon(icon, color: color, size: 34),
+              width: 74,
+              height: 74,
+              decoration: BoxDecoration(shape: BoxShape.circle, color: c.withValues(alpha: .12)),
+              child: Icon(icon, color: c, size: 32),
             ),
           ),
           const SizedBox(height: 18),
           Text(
             title,
             textAlign: TextAlign.center,
-            style: headline.copyWith(fontSize: 19, color: Colors.white),
+            style: headline.copyWith(fontSize: 20, color: Brand.text),
           ),
           if (text != null) ...[
             const SizedBox(height: 8),
             Text(
               text!,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: soft, fontSize: 14, height: 1.45),
+              style: TextStyle(color: soft, fontSize: 14, height: 1.45),
             ),
           ],
           if (action != null) ...[const SizedBox(height: 22), action!],
@@ -659,13 +621,13 @@ class Label extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(4, 22, 4, 12),
+      padding: const EdgeInsets.fromLTRB(4, 24, 4, 12),
       child: Row(
         children: [
           Expanded(
             child: Text(
               text.toUpperCase(),
-              style: const TextStyle(color: Color(0xFF7D8BAA), fontSize: 12, fontWeight: FontWeight.w800, letterSpacing: 1.1),
+              style: TextStyle(color: Brand.muted, fontSize: 11.5, fontWeight: FontWeight.w700, letterSpacing: 1.4),
             ),
           ),
           ?trailing,
@@ -675,24 +637,24 @@ class Label extends StatelessWidget {
   }
 }
 
-/// Karatasi ya chini ya kioo (fomu, uthibitisho).
+/// Karatasi ya chini (fomu, uthibitisho).
 Future<T?> showGlassSheet<T>(BuildContext context, {required String title, String? subtitle, required Widget Function(BuildContext) builder}) {
   return showModalBottomSheet<T>(
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
-    barrierColor: Colors.black.withValues(alpha: .6),
+    barrierColor: Colors.black.withValues(alpha: Brand.dark ? .65 : .35),
     builder: (ctx) => Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom),
       child: ClipRRect(
         borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
         child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+          filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
           child: Container(
             constraints: BoxConstraints(maxHeight: MediaQuery.of(ctx).size.height * .9),
             decoration: BoxDecoration(
-              gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xF0102A66), Color(0xF5061237)]),
-              border: Border(top: BorderSide(color: Colors.white.withValues(alpha: .14))),
+              color: Brand.card.withValues(alpha: .97),
+              border: Border(top: BorderSide(color: Brand.line)),
             ),
             child: SafeArea(
               top: false,
@@ -706,12 +668,12 @@ Future<T?> showGlassSheet<T>(BuildContext context, {required String title, Strin
                       child: Container(
                         width: 42,
                         height: 5,
-                        decoration: BoxDecoration(color: Colors.white.withValues(alpha: .2), borderRadius: BorderRadius.circular(9)),
+                        decoration: BoxDecoration(color: Brand.fg.withValues(alpha: .18), borderRadius: BorderRadius.circular(9)),
                       ),
                     ),
                     const SizedBox(height: 18),
-                    Text(title, style: headline.copyWith(fontSize: 22, color: Colors.white)),
-                    if (subtitle != null) ...[const SizedBox(height: 5), Text(subtitle, style: const TextStyle(color: soft, fontSize: 14, height: 1.4))],
+                    Text(title, style: headline.copyWith(fontSize: 23, color: Brand.text)),
+                    if (subtitle != null) ...[const SizedBox(height: 6), Text(subtitle, style: TextStyle(color: soft, fontSize: 14, height: 1.4))],
                     const SizedBox(height: 20),
                     builder(ctx),
                   ],
@@ -743,7 +705,7 @@ Future<bool> confirmSheet(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (danger)
-          GhostButton(label: confirm, icon: icon, color: const Color(0xFFFF8A80), onTap: () => Navigator.pop(ctx, true))
+          GhostButton(label: confirm, icon: icon, color: Brand.red, onTap: () => Navigator.pop(ctx, true))
         else
           GoldButton(label: confirm, leading: icon, onTap: () => Navigator.pop(ctx, true)),
         const SizedBox(height: 10),
@@ -756,16 +718,17 @@ Future<bool> confirmSheet(
 
 /// Mstari wa kipimo ndogo (mfano vocha zilizotumika kati ya zote).
 class ThinProgress extends StatelessWidget {
-  const ThinProgress({super.key, required this.value, this.color = Brand.yellow});
+  const ThinProgress({super.key, required this.value, this.color});
 
   final double value;
-  final Color color;
+  final Color? color;
 
   @override
   Widget build(BuildContext context) {
+    final c = color ?? Brand.accent;
     return Container(
       height: 6,
-      decoration: BoxDecoration(color: Colors.white.withValues(alpha: .07), borderRadius: BorderRadius.circular(9)),
+      decoration: BoxDecoration(color: Brand.fg.withValues(alpha: .07), borderRadius: BorderRadius.circular(9)),
       alignment: Alignment.centerLeft,
       child: TweenAnimationBuilder<double>(
         tween: Tween(begin: 0, end: value.clamp(0, 1)),
@@ -774,10 +737,7 @@ class ThinProgress extends StatelessWidget {
         builder: (_, v, _) => FractionallySizedBox(
           widthFactor: v,
           child: Container(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(colors: [color, Color.lerp(color, Brand.orange2, .5)!]),
-              borderRadius: BorderRadius.circular(9),
-            ),
+            decoration: BoxDecoration(color: c, borderRadius: BorderRadius.circular(9)),
           ),
         ),
       ),

@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -26,14 +27,22 @@ import 'widgets/ui.dart';
 const _showcase = bool.fromEnvironment('SHOWCASE');
 String get showcaseScreen => _showcase ? (Uri.base.queryParameters['screen'] ?? '') : '';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final session = Session()..load();
+  // Mwonekano unasomwa kabla ya fremu ya kwanza, ili app isiwake kwa rangi isiyo sahihi.
+  final look = LookController()..platformChanged(WidgetsBinding.instance.platformDispatcher.platformBrightness);
+  await look.load();
+  if (_showcase) {
+    final forced = Look.values.asNameMap()[Uri.base.queryParameters['look']];
+    if (forced != null) await look.set(forced);
+  }
   runApp(
     JamiiLiteApp(
       session: session,
       live: LiveFeed(session, seedForShowcase: _showcase),
       lock: AppLock()..load(),
+      look: look,
     ),
   );
 }
@@ -41,28 +50,69 @@ void main() {
 /// Inaruhusu kufungua ukurasa mmiliki akigusa arifa (push).
 final navigatorKey = GlobalKey<NavigatorState>();
 
-class JamiiLiteApp extends StatelessWidget {
-  const JamiiLiteApp({super.key, required this.session, required this.live, required this.lock});
+class JamiiLiteApp extends StatefulWidget {
+  JamiiLiteApp({super.key, required this.session, required this.live, required this.lock, LookController? look}) : look = look ?? LookController();
 
   final Session session;
   final LiveFeed live;
   final AppLock lock;
+  final LookController look;
+
+  @override
+  State<JamiiLiteApp> createState() => _JamiiLiteAppState();
+}
+
+class _JamiiLiteAppState extends State<JamiiLiteApp> with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    widget.look.addListener(_onLook);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    widget.look.removeListener(_onLook);
+    super.dispose();
+  }
+
+  @override
+  void didChangePlatformBrightness() => widget.look.platformChanged(WidgetsBinding.instance.platformDispatcher.platformBrightness);
+
+  // Mwonekano umebadilika: jenga upya kila kitu (hata vipande vya const) bila kufunga kurasa zilizo wazi.
+  void _onLook() {
+    if (!mounted) return;
+    setState(() {});
+    rebuildAll(context);
+  }
 
   @override
   Widget build(BuildContext context) {
-    return AppScope(
-      session: session,
-      child: LockScope(
-        lock: lock,
-        child: LiveScope(
-          feed: live,
-          child: MaterialApp(
-            navigatorKey: navigatorKey,
-            title: 'JamiiLite 5G',
-            debugShowCheckedModeBanner: false,
-            theme: buildTheme(),
-            home: const _Root(),
-            builder: (context, child) => _LockGate(child: child ?? const SizedBox()),
+    final dark = Brand.dark;
+    return LookScope(
+      look: widget.look,
+      child: AppScope(
+        session: widget.session,
+        child: LockScope(
+          lock: widget.lock,
+          child: LiveScope(
+            feed: widget.live,
+            child: AnnotatedRegion<SystemUiOverlayStyle>(
+              value: (dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark).copyWith(
+                statusBarColor: Colors.transparent,
+                systemNavigationBarColor: Brand.bg,
+                systemNavigationBarIconBrightness: dark ? Brightness.light : Brightness.dark,
+              ),
+              child: MaterialApp(
+                navigatorKey: navigatorKey,
+                title: 'JamiiLite 5G',
+                debugShowCheckedModeBanner: false,
+                theme: buildTheme(),
+                home: const _Root(),
+                builder: (context, child) => _LockGate(child: child ?? const SizedBox()),
+              ),
+            ),
           ),
         ),
       ),
@@ -77,7 +127,7 @@ class _Root extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = AppScope.of(context);
     if (!s.ready) {
-      return const Scaffold(
+      return Scaffold(
         body: NightBackground(
           child: Center(
             child: Column(
@@ -85,7 +135,7 @@ class _Root extends StatelessWidget {
               children: [
                 BrandLogo(size: 140),
                 SizedBox(height: 28),
-                SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4, color: Brand.orange)),
+                SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4, color: Brand.accent)),
               ],
             ),
           ),
@@ -158,7 +208,7 @@ class _LockGateState extends State<_LockGate> {
         ),
         if (cover)
           Positioned.fill(
-            child: lock.ready ? LockScreen(lock: lock) : const ColoredBox(color: Brand.night),
+            child: lock.ready ? LockScreen(lock: lock) : ColoredBox(color: Brand.bg),
           ),
       ],
     );
@@ -329,46 +379,78 @@ class _HomeShellState extends State<HomeShell> {
         ),
       ),
       bottomNavigationBar: SafeArea(
-        minimum: const EdgeInsets.fromLTRB(14, 0, 14, 12),
-        child: Container(
-          height: 68,
-          decoration: BoxDecoration(
-            color: const Color(0xF20B1A3A),
-            borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: Colors.white.withValues(alpha: .1)),
-            boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .45), blurRadius: 30, offset: const Offset(0, 12))],
-          ),
-          child: Row(
-            children: [
-              for (var i = 0; i < items.length; i++)
-                Expanded(
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(20),
-                    onTap: () => setState(() => _tab = i),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        AnimatedContainer(
-                          duration: const Duration(milliseconds: 220),
-                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
-                          decoration: BoxDecoration(gradient: i == _tab ? Brand.grad : null, borderRadius: BorderRadius.circular(99)),
-                          child: Icon(i == _tab ? items[i].$2 : items[i].$1, size: 22, color: i == _tab ? const Color(0xFF2A1702) : Brand.muted),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          items[i].$3,
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: i == _tab ? FontWeight.w800 : FontWeight.w600,
-                            color: i == _tab ? Brand.text : Brand.muted,
-                          ),
-                        ),
-                      ],
+        minimum: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+        child: Center(
+          heightFactor: 1,
+          child: Container(
+            height: 66,
+            constraints: const BoxConstraints(maxWidth: 420),
+            padding: const EdgeInsets.all(6),
+            decoration: BoxDecoration(
+              color: Brand.glass,
+              borderRadius: BorderRadius.circular(99),
+              border: Border.all(color: Brand.line),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: Brand.dark ? .5 : .12),
+                  blurRadius: 30,
+                  offset: const Offset(0, 12),
+                ),
+              ],
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                for (var i = 0; i < items.length; i++)
+                  Tooltip(
+                    message: items[i].$3,
+                    child: _NavItem(
+                      icon: i == _tab ? items[i].$2 : items[i].$1,
+                      label: items[i].$3,
+                      active: i == _tab,
+                      onTap: () {
+                        HapticFeedback.selectionClick();
+                        setState(() => _tab = i);
+                      },
                     ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Kipengele kimoja cha menyu ya chini: duara la ikoni; lililochaguliwa ni jeupe (jeusi mwangani).
+class _NavItem extends StatelessWidget {
+  const _NavItem({required this.icon, required this.label, required this.active, required this.onTap});
+
+  final IconData icon;
+  final String label;
+  final bool active;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      selected: active,
+      label: label,
+      child: GestureDetector(
+        onTap: onTap,
+        behavior: HitTestBehavior.opaque,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 240),
+          curve: Curves.easeOutCubic,
+          width: 54,
+          height: 54,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: active ? Brand.pill : Brand.fg.withValues(alpha: Brand.dark ? .06 : .045),
+          ),
+          child: Icon(icon, size: 23, color: active ? Brand.onPill : Brand.text2),
         ),
       ),
     );

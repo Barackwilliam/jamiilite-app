@@ -7,7 +7,7 @@ import '../format.dart';
 import '../session.dart';
 import '../theme.dart';
 
-/// Mandhari ya usiku ya chapa nyuma ya kila skrini.
+/// Msingi wa kila skrini: rangi ya mwonekano na mwanga hafifu juu.
 class NightBackground extends StatelessWidget {
   const NightBackground({super.key, required this.child});
 
@@ -16,10 +16,17 @@ class NightBackground extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DecoratedBox(
-      decoration: const BoxDecoration(gradient: Brand.background),
+      decoration: BoxDecoration(color: Brand.bg, gradient: Brand.classic ? Brand.background : null),
       child: DecoratedBox(
-        decoration: const BoxDecoration(
-          gradient: RadialGradient(center: Alignment(.9, -1.1), radius: 1.1, colors: [Color(0x66005AC8), Color(0x00005AC8)]),
+        decoration: BoxDecoration(
+          gradient: RadialGradient(
+            center: const Alignment(0, -1.25),
+            radius: 1.1,
+            colors: [
+              Brand.accent.withValues(alpha: Brand.dark ? .14 : .07),
+              Brand.accent.withValues(alpha: 0),
+            ],
+          ),
         ),
         child: child,
       ),
@@ -41,12 +48,9 @@ class Panel extends StatelessWidget {
       padding: padding,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(22),
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: highlight ? const [Color(0xFF163566), Color(0xFF0C2148)] : [Colors.white.withValues(alpha: .06), Colors.white.withValues(alpha: .025)],
-        ),
-        border: Border.all(color: highlight ? Brand.orange.withValues(alpha: .7) : Brand.line),
+        color: highlight ? Color.alphaBlend(Brand.accent.withValues(alpha: .08), Brand.card) : Brand.card,
+        border: Border.all(color: highlight ? Brand.accent.withValues(alpha: .6) : Brand.line),
+        boxShadow: Brand.shadow,
       ),
       child: child,
     );
@@ -70,7 +74,9 @@ class SectionTitle extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(4, 22, 4, 12),
       child: Row(
         children: [
-          Expanded(child: Text(text, style: headline.copyWith(fontSize: 18))),
+          Expanded(
+            child: Text(text, style: headline.copyWith(fontSize: 18, color: Brand.text)),
+          ),
           ?trailing,
         ],
       ),
@@ -78,7 +84,7 @@ class SectionTitle extends StatelessWidget {
   }
 }
 
-/// Kitufe kikuu cha machungwa (gradient), kama "Lipa sasa" ya website.
+/// Kitufe kikuu (kidonge cha rangi ya wino).
 class PrimaryButton extends StatelessWidget {
   const PrimaryButton({super.key, required this.label, required this.onPressed, this.busy = false, this.icon});
 
@@ -91,31 +97,28 @@ class PrimaryButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final enabled = onPressed != null && !busy;
     return Opacity(
-      opacity: enabled || busy ? 1 : .5,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: Brand.grad,
-          borderRadius: BorderRadius.circular(16),
-          boxShadow: [BoxShadow(color: Brand.orange.withValues(alpha: .45), blurRadius: 24, offset: const Offset(0, 10), spreadRadius: -10)],
-        ),
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
-            borderRadius: BorderRadius.circular(16),
-            onTap: enabled ? onPressed : null,
-            child: SizedBox(
-              height: 56,
-              child: Center(
-                child: busy
-                    ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.5, color: Color(0xFF2A1702)))
-                    : Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          if (icon != null) ...[Icon(icon, color: const Color(0xFF2A1702), size: 20), const SizedBox(width: 8)],
-                          Text(label, style: headline.copyWith(fontSize: 16, color: const Color(0xFF2A1702))),
-                        ],
-                      ),
-              ),
+      opacity: enabled || busy ? 1 : .45,
+      child: Material(
+        color: Brand.pill,
+        shape: const StadiumBorder(),
+        child: InkWell(
+          customBorder: const StadiumBorder(),
+          onTap: enabled ? onPressed : null,
+          child: SizedBox(
+            height: 56,
+            child: Center(
+              child: busy
+                  ? SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.5, color: Brand.onPill))
+                  : Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (icon != null) ...[Icon(icon, color: Brand.onPill, size: 20), const SizedBox(width: 8)],
+                        Text(
+                          label,
+                          style: headline.copyWith(fontSize: 16, color: Brand.onPill, fontWeight: FontWeight.w600),
+                        ),
+                      ],
+                    ),
             ),
           ),
         ),
@@ -139,7 +142,7 @@ class StatusDot extends StatelessWidget {
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         color: color,
-        boxShadow: online ? [BoxShadow(color: color.withValues(alpha: .7), blurRadius: 8)] : null,
+        boxShadow: online && Brand.dark ? [BoxShadow(color: color.withValues(alpha: .6), blurRadius: 8)] : null,
       ),
     );
   }
@@ -162,16 +165,20 @@ class EmptyState extends StatelessWidget {
           Container(
             width: 64,
             height: 64,
-            decoration: BoxDecoration(shape: BoxShape.circle, color: Brand.cyan.withValues(alpha: .1)),
-            child: Icon(icon, color: Brand.cyan, size: 30),
+            decoration: BoxDecoration(shape: BoxShape.circle, color: Brand.accent.withValues(alpha: .1)),
+            child: Icon(icon, color: Brand.accent, size: 30),
           ),
           const SizedBox(height: 14),
-          Text(title, style: headline.copyWith(fontSize: 17), textAlign: TextAlign.center),
+          Text(
+            title,
+            style: headline.copyWith(fontSize: 17, color: Brand.text),
+            textAlign: TextAlign.center,
+          ),
           if (text != null) ...[
             const SizedBox(height: 6),
             Text(
               text!,
-              style: const TextStyle(color: Brand.muted),
+              style: TextStyle(color: Brand.muted),
               textAlign: TextAlign.center,
             ),
           ],
@@ -239,7 +246,7 @@ class LoaderState<T> extends State<Loader<T>> {
   @override
   Widget build(BuildContext context) {
     final s = AppScope.of(context);
-    if (_loading && _data == null) return const Center(child: CircularProgressIndicator(color: Brand.orange));
+    if (_loading && _data == null) return Center(child: CircularProgressIndicator(color: Brand.accent));
     if (_data == null) {
       return Center(
         child: EmptyState(
@@ -249,7 +256,7 @@ class LoaderState<T> extends State<Loader<T>> {
         ),
       );
     }
-    return RefreshIndicator(color: Brand.orange, onRefresh: reload, child: widget.builder(context, _data as T, reload));
+    return RefreshIndicator(color: Brand.accent, onRefresh: reload, child: widget.builder(context, _data as T, reload));
   }
 }
 
@@ -281,20 +288,24 @@ class WeekBars extends StatelessWidget {
                         heightFactor: top == 0 ? .04 : (values[i] / top).clamp(.04, 1),
                         child: Container(
                           decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(7),
+                            borderRadius: BorderRadius.circular(9),
                             gradient: i == days.length - 1
-                                ? Brand.grad
-                                : LinearGradient(
-                                    begin: Alignment.bottomCenter,
-                                    end: Alignment.topCenter,
-                                    colors: [Brand.cyan.withValues(alpha: .25), Brand.cyan.withValues(alpha: .7)],
-                                  ),
+                                ? LinearGradient(begin: Alignment.bottomCenter, end: Alignment.topCenter, colors: [Brand.accent, Brand.violet])
+                                : null,
+                            color: i == days.length - 1 ? null : Brand.fg.withValues(alpha: Brand.dark ? .12 : .09),
                           ),
                         ),
                       ),
                     ),
                     const SizedBox(height: 6),
-                    Text(dayLabel((days[i] as Map)['date'] as String, lang), style: const TextStyle(fontSize: 11, color: Brand.muted)),
+                    Text(
+                      dayLabel((days[i] as Map)['date'] as String, lang),
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: i == days.length - 1 ? Brand.text : Brand.muted,
+                        fontWeight: i == days.length - 1 ? FontWeight.w700 : FontWeight.w500,
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -370,13 +381,13 @@ class _GoldAnnouncementState extends State<GoldAnnouncement> with SingleTickerPr
         padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(20),
-          color: const Color(0xFF0D1834),
+          color: Brand.dark ? const Color(0xFF0D1118) : const Color(0xFF14110A),
           border: Border.all(color: Brand.gold.withValues(alpha: .8), width: 1.6),
           boxShadow: [BoxShadow(color: Brand.gold.withValues(alpha: .35), blurRadius: 30, spreadRadius: -10)],
         ),
         child: Column(
           children: [
-            const Icon(Icons.campaign_rounded, color: Brand.gold),
+            Icon(Icons.campaign_rounded, color: Brand.gold),
             const SizedBox(height: 8),
             _goldText(widget.text, align: TextAlign.center),
           ],
@@ -393,8 +404,8 @@ class _GoldAnnouncementState extends State<GoldAnnouncement> with SingleTickerPr
       ),
       child: Row(
         children: [
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 14),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14),
             child: Icon(Icons.campaign_rounded, color: Brand.gold, size: 22),
           ),
           Expanded(
@@ -438,7 +449,7 @@ String errorText(Object error) => error is ApiException ? error.message : '$erro
 
 String clientsLabel(Session s, int n) => '$n ${n == 1 ? s.t('mteja') : s.t('wateja')}';
 
-Widget moneyText(num? value, {double size = 16, Color color = Brand.text}) => Text(
+Widget moneyText(num? value, {double size = 16, Color? color}) => Text(
   tsh(value),
-  style: headline.copyWith(fontSize: size, color: color, fontFeatures: const [FontFeature.tabularFigures()]),
+  style: headline.copyWith(fontSize: size, color: color ?? Brand.text, fontFeatures: const [FontFeature.tabularFigures()]),
 );

@@ -37,7 +37,7 @@ class MoreScreen extends StatelessWidget {
         TabHeader(title: s.t('Zaidi'), subtitle: s.t('Akaunti na mipangilio')),
         // Wasifu
         Glass(
-          glow: const Color(0xFF1E6BFF),
+          glow: Brand.accent,
           padding: const EdgeInsets.all(18),
           child: Column(
             children: [
@@ -47,11 +47,7 @@ class MoreScreen extends StatelessWidget {
                     width: 60,
                     height: 60,
                     alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      gradient: Brand.grad,
-                      borderRadius: BorderRadius.circular(20),
-                      boxShadow: [BoxShadow(color: Brand.orange.withValues(alpha: .4), blurRadius: 20, spreadRadius: -6, offset: const Offset(0, 8))],
-                    ),
+                    decoration: BoxDecoration(shape: BoxShape.circle, color: Brand.pill),
                     child: Text(name.isEmpty ? '?' : name.characters.first.toUpperCase(), style: headline.copyWith(fontSize: 26, color: ink)),
                   ),
                   const SizedBox(width: 14),
@@ -63,10 +59,10 @@ class MoreScreen extends StatelessWidget {
                           name,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: headline.copyWith(fontSize: 19, color: Colors.white),
+                          style: headline.copyWith(fontSize: 19, color: Brand.text),
                         ),
                         const SizedBox(height: 3),
-                        Text(phoneDisplay(owner['phone'] as String?), style: const TextStyle(color: soft, fontSize: 13.5)),
+                        Text(phoneDisplay(owner['phone'] as String?), style: TextStyle(color: soft, fontSize: 13.5)),
                       ],
                     ),
                   ),
@@ -77,18 +73,18 @@ class MoreScreen extends StatelessWidget {
                 onTap: () => web('$apiBase/dashboard/usajili/'),
                 child: Container(
                   padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
-                  decoration: BoxDecoration(color: Colors.black.withValues(alpha: .22), borderRadius: BorderRadius.circular(14)),
+                  decoration: BoxDecoration(color: Brand.well, borderRadius: BorderRadius.circular(16)),
                   child: Row(
                     children: [
-                      Icon(Icons.workspace_premium_rounded, color: expired ? const Color(0xFFFF6B6B) : Brand.yellow, size: 20),
+                      Icon(Icons.workspace_premium_rounded, color: expired ? Brand.red : Brand.gold, size: 20),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(
                           expired ? s.t('Usajili umeisha · lipia uendelee kuuza') : '${s.t('Usajili hai')} · ${sub['days_left'] ?? ''} ${s.t('siku zimebaki')}',
-                          style: TextStyle(color: expired ? const Color(0xFFFF8A80) : Colors.white, fontWeight: FontWeight.w600, fontSize: 13.5),
+                          style: TextStyle(color: expired ? Brand.red : Brand.text, fontWeight: FontWeight.w600, fontSize: 13.5),
                         ),
                       ),
-                      const Icon(Icons.chevron_right_rounded, color: soft),
+                      Icon(Icons.chevron_right_rounded, color: soft),
                     ],
                   ),
                 ),
@@ -109,7 +105,7 @@ class MoreScreen extends StatelessWidget {
           children: [
             _Tile(
               icon: Icons.account_balance_wallet_rounded,
-              color: Brand.yellow,
+              color: Brand.accent,
               title: s.t('Salio'),
               sub: s.t('Toa pesa'),
               onTap: () => open(const WalletScreen()),
@@ -130,7 +126,7 @@ class MoreScreen extends StatelessWidget {
             ),
             _Tile(
               icon: Icons.notifications_rounded,
-              color: const Color(0xFFB18CFF),
+              color: Brand.violet,
               title: s.t('Arifa'),
               sub: (live?.unread ?? 0) > 0 ? '${live!.unread} ${s.t('mpya')}' : s.t('Zote zimesomwa'),
               badge: live?.unread ?? 0,
@@ -152,6 +148,26 @@ class MoreScreen extends StatelessWidget {
                   child: Segmented(items: const ['EN', 'SW'], index: s.lang == 'sw' ? 1 : 0, onChanged: (i) => s.setLang(i == 1 ? 'sw' : 'en')),
                 ),
               ),
+              Divider(height: 1, indent: 70, color: Brand.line),
+              _Row(
+                icon: Brand.classic ? Icons.palette_rounded : (Brand.dark ? Icons.dark_mode_rounded : Icons.light_mode_rounded),
+                color: Brand.violet,
+                title: s.t('Mwonekano'),
+                subtitle: switch (LookScope.of(context).look) {
+                  Look.system => s.t('Kama simu yako'),
+                  Look.light => s.t('Mwanga'),
+                  Look.dark => s.t('Giza'),
+                  Look.classic => s.t('Asili (navy)'),
+                },
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                child: Segmented(
+                  items: [s.t('Simu'), s.t('Mwanga'), s.t('Giza'), s.t('Asili')],
+                  index: LookScope.of(context).look.index,
+                  onChanged: (i) => LookScope.of(context).set(Look.values[i]),
+                ),
+              ),
             ],
           ),
         ),
@@ -164,7 +180,7 @@ class MoreScreen extends StatelessWidget {
             children: [
               _Row(
                 icon: Icons.menu_book_rounded,
-                color: Brand.yellow,
+                color: Brand.accent,
                 title: s.t('Mwongozo wa kuunganisha'),
                 subtitle: 'PDF',
                 onTap: () => web('${owner['guide_pdf_url'] ?? '$apiBase/mwongozo/'}'),
@@ -185,7 +201,7 @@ class MoreScreen extends StatelessWidget {
         GhostButton(
           label: s.t('Toka kwenye akaunti'),
           icon: Icons.logout_rounded,
-          color: const Color(0xFFFF8A80),
+          color: Brand.red,
           onTap: () async {
             final ok = await confirmSheet(
               context,
@@ -208,7 +224,7 @@ class MoreScreen extends StatelessWidget {
               const SizedBox(height: 8),
               Text(
                 'JamiiLite 5G${snap.hasData ? ' · ${snap.data!.version}' : ''}',
-                style: const TextStyle(color: Color(0xFF6E7C9C), fontSize: 12.5, fontWeight: FontWeight.w600),
+                style: TextStyle(color: Brand.muted, fontSize: 12.5, fontWeight: FontWeight.w600),
               ),
             ],
           ),
@@ -244,22 +260,22 @@ class _Tile extends StatelessWidget {
               if (badge > 0)
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                  decoration: BoxDecoration(gradient: Brand.grad, borderRadius: BorderRadius.circular(99)),
+                  decoration: BoxDecoration(color: Brand.red, borderRadius: BorderRadius.circular(99)),
                   child: Text(
                     '$badge',
-                    style: const TextStyle(color: ink, fontWeight: FontWeight.w800, fontSize: 12),
+                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 12),
                   ),
                 ),
             ],
           ),
           const Spacer(),
-          Text(title, style: headline.copyWith(fontSize: 15.5, color: Colors.white)),
+          Text(title, style: headline.copyWith(fontSize: 15.5, color: Brand.text)),
           const SizedBox(height: 2),
           Text(
             sub,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(color: soft, fontSize: 12),
+            style: TextStyle(color: soft, fontSize: 12),
           ),
         ],
       ),
@@ -293,13 +309,13 @@ class _Row extends StatelessWidget {
                 children: [
                   Text(
                     title,
-                    style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15, color: Colors.white),
+                    style: TextStyle(fontWeight: FontWeight.w600, fontSize: 15, color: Brand.text),
                   ),
-                  if (subtitle != null) Text(subtitle!, style: const TextStyle(color: soft, fontSize: 12.5)),
+                  if (subtitle != null) Text(subtitle!, style: TextStyle(color: soft, fontSize: 12.5)),
                 ],
               ),
             ),
-            trailing ?? (onTap != null ? const Icon(Icons.chevron_right_rounded, color: soft) : const SizedBox()),
+            trailing ?? (onTap != null ? Icon(Icons.chevron_right_rounded, color: soft) : const SizedBox()),
           ],
         ),
       ),
@@ -342,10 +358,10 @@ class _SecurityCard extends StatelessWidget {
         children: [
           _Row(
             icon: lock.enabled ? Icons.lock_rounded : Icons.lock_open_rounded,
-            color: lock.enabled ? Brand.green : Brand.yellow,
+            color: lock.enabled ? Brand.green : Brand.accent,
             title: s.t('Kufuli ya app'),
             subtitle: lock.enabled ? s.t('Imewashwa · inafunga baada ya sekunde 30 nyuma') : s.t('Imezimwa · mtu yeyote anaweza kufungua'),
-            trailing: Switch(value: lock.enabled, onChanged: toggle, activeThumbColor: ink, activeTrackColor: Brand.yellow),
+            trailing: Switch(value: lock.enabled, onChanged: toggle, activeThumbColor: ink, activeTrackColor: Brand.accent),
           ),
           if (lock.enabled && lock.biometricAvailable)
             _Row(
@@ -353,9 +369,9 @@ class _SecurityCard extends StatelessWidget {
               color: Brand.cyan,
               title: s.t('Alama ya kidole'),
               subtitle: s.t('Fungua kwa kidole au uso'),
-              trailing: Switch(value: lock.biometric, onChanged: toggleBio, activeThumbColor: ink, activeTrackColor: Brand.yellow),
+              trailing: Switch(value: lock.biometric, onChanged: toggleBio, activeThumbColor: ink, activeTrackColor: Brand.accent),
             ),
-          if (lock.enabled) _Row(icon: Icons.dialpad_rounded, color: const Color(0xFFB18CFF), title: s.t('Badilisha PIN'), onTap: changePin),
+          if (lock.enabled) _Row(icon: Icons.dialpad_rounded, color: Brand.violet, title: s.t('Badilisha PIN'), onTap: changePin),
         ],
       ),
     );

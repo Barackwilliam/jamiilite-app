@@ -84,13 +84,13 @@ class _SalesScreenState extends State<SalesScreen> {
     final s = AppScope.of(context);
     Widget body;
     if (_summary == null && _loading) {
-      body = const Center(child: CircularProgressIndicator(color: Brand.orange));
+      body = Center(child: CircularProgressIndicator(color: Brand.accent));
     } else if (_summary == null) {
       body = Padding(
         padding: const EdgeInsets.all(18),
         child: EmptyHero(
           icon: Icons.wifi_off_rounded,
-          color: Brand.yellow,
+          color: Brand.accent,
           title: s.t('Imeshindikana kupakia mauzo'),
           text: _error,
           action: GoldButton(label: s.t('Jaribu tena'), icon: Icons.refresh_rounded, onTap: () => _more(reset: true)),
@@ -106,7 +106,7 @@ class _SalesScreenState extends State<SalesScreen> {
         groups.putIfAbsent(_day(s, when), () => []).add(x);
       }
       body = RefreshIndicator(
-        color: Brand.orange,
+        color: Brand.accent,
         onRefresh: () => _more(reset: true),
         child: ListView(
           controller: _scroll,
@@ -123,13 +123,13 @@ class _SalesScreenState extends State<SalesScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(s.t('Mapato'), style: const TextStyle(color: soft, fontSize: 13)),
+                        Text(s.t('Mapato'), style: TextStyle(color: soft, fontSize: 13)),
                         const SizedBox(height: 4),
                         CountUp(
                           key: ValueKey(key),
                           value: (sum['${key}_amount'] as num?) ?? 0,
                           prefix: 'Tsh ',
-                          style: headline.copyWith(fontSize: 30, color: Colors.white),
+                          style: headline.copyWith(fontSize: 30, color: Brand.text),
                         ),
                       ],
                     ),
@@ -138,7 +138,7 @@ class _SalesScreenState extends State<SalesScreen> {
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
                       Text(number(sum['${key}_count'] as num), style: headline.copyWith(fontSize: 26, color: Brand.green)),
-                      Text(s.t('vifurushi'), style: const TextStyle(color: soft, fontSize: 12.5)),
+                      Text(s.t('vifurushi'), style: TextStyle(color: soft, fontSize: 12.5)),
                     ],
                   ),
                 ],
@@ -158,7 +158,7 @@ class _SalesScreenState extends State<SalesScreen> {
                 entry.key,
                 trailing: Text(
                   tsh(entry.value.fold<num>(0, (a, x) => a + ((x['amount'] as num?) ?? 0))),
-                  style: const TextStyle(color: soft, fontWeight: FontWeight.w700, fontSize: 12.5),
+                  style: TextStyle(color: soft, fontWeight: FontWeight.w700, fontSize: 12.5),
                 ),
               ),
               Glass(
@@ -167,10 +167,10 @@ class _SalesScreenState extends State<SalesScreen> {
               ),
             ],
             if (_page < _pages)
-              const Padding(
+              Padding(
                 padding: EdgeInsets.all(20),
                 child: Center(
-                  child: SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4, color: Brand.orange)),
+                  child: SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4, color: Brand.accent)),
                 ),
               ),
           ],
@@ -194,7 +194,7 @@ class SaleRow extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       child: Row(
         children: [
-          const IconTile(icon: Icons.south_west_rounded, color: Brand.green, size: 42),
+          IconTile(icon: Icons.south_west_rounded, color: Brand.green, size: 42),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -202,14 +202,14 @@ class SaleRow extends StatelessWidget {
               children: [
                 Text(
                   '${sale['package']}',
-                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 14.5),
+                  style: TextStyle(color: Brand.text, fontWeight: FontWeight.w700, fontSize: 14.5),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   '${maskPhone(sale['phone'] as String?)} · ${sale['router']}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: soft, fontSize: 12.5),
+                  style: TextStyle(color: soft, fontSize: 12.5),
                 ),
               ],
             ),
@@ -219,7 +219,7 @@ class SaleRow extends StatelessWidget {
             children: [
               Text('+${number(sale['amount'] as num)}', style: headline.copyWith(fontSize: 15, color: Brand.green)),
               const SizedBox(height: 2),
-              Text(when == null ? '' : DateFormat('HH:mm').format(when), style: const TextStyle(color: soft, fontSize: 12)),
+              Text(when == null ? '' : DateFormat('HH:mm').format(when), style: TextStyle(color: soft, fontSize: 12)),
             ],
           ),
         ],
