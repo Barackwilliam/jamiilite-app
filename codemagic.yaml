@@ -53,6 +53,11 @@ workflows:
       - name: Pakia Supabase (website na app zinaona toleo jipya)
         script: |
           set -e
+          # Build ya majaribio (PUBLISH=false kupitia API): APK iko kwenye artifacts tu, wamiliki hawaioni.
+          if [ "$PUBLISH" = "false" ]; then
+            echo "Majaribio: APK haipakiwi website."
+            exit 0
+          fi
           if [ -z "$AWS_ACCESS_KEY_ID" ] || [ -z "$SUPABASE_PROJECT_REF" ]; then
             echo "ONYO: funguo za Supabase hazijawekwa (kundi 'supabase'); APK iko kwenye artifacts tu."
             exit 0

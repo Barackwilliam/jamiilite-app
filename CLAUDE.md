@@ -7,7 +7,7 @@ App ya Flutter kwa wamiliki wa hotspot tu (si wateja). Inaongea na `/api/v1/` ya
 
 ## 🛠️ Stack
 - Flutter stable (3.50+), Dart 3; Material iko kwenye package `material_ui`
-- Packages: http, flutter_secure_storage (token), shared_preferences (lugha, arifa), firebase_core + firebase_messaging (push), url_launcher, share_plus, path_provider, package_info_plus, intl
+- Packages: http, flutter_secure_storage (token), shared_preferences (lugha, arifa), firebase_core + firebase_messaging (push), local_auth + crypto (kufuli), url_launcher, share_plus, path_provider, package_info_plus, intl
 - Fonts: Sora (vichwa), Inter (maandishi) ndani ya `assets/fonts`
 - Logo: `assets/brand/logo.webp` (widget `BrandLogo` kwenye `lib/widgets/ui.dart`); icon ya launcher (adaptive, navy `#020830`) na splash zinatoka logo hiyo hiyo
 - Build: Codemagic (`codemagic.yaml`), APK iliyosainiwa; Android tu
@@ -20,7 +20,8 @@ App ya Flutter kwa wamiliki wa hotspot tu (si wateja). Inaongea na `/api/v1/` ya
 - `lib/theme.dart`, `lib/format.dart`, `lib/widgets/common.dart`, `lib/widgets/kit.dart` (vipande vya UI: SubPage, AppField, GoldButton, sheets)
 - `lib/live.dart` — LiveFeed: inauliza overview/routers kila sekunde 20 app ikiwa wazi, inatengeneza arifa (mauzo, router hewani/imezimika)
 - `lib/push.dart` — arifa za FCM: kusajili simu (`devices/`), arifa ikiwa wazi (`onForeground`), kugusa arifa (`onOpen` → Mauzo/Salio)
-- `lib/screens/` — login, home, events, vouchers, routers, more, wallet, packages, sales, notifications
+- `lib/lock.dart` — AppLock: PIN (SHA-256 + salt kwenye secure storage), alama ya kidole, kufunga baada ya sekunde 30 nyuma, FLAG_SECURE; `_LockGate` kwenye `main.dart` inafunika app nzima
+- `lib/screens/` — lock (PinPad, setupPin, verifyOwner), login, home, events, vouchers, routers, more, wallet, packages, sales, notifications
 - `lib/update/` — sasisho ndani ya app: kupakua APK (`installer_io.dart`), channel `tz.co.jamiitek.jamiilite/installer` kwenye `MainActivity.kt`, FileProvider `cache/updates/`
 
 ## ▶️ Commands
@@ -39,13 +40,17 @@ flutter build web --no-web-resources-cdn --dart-define=API_BASE=http://127.0.0.1
 - Kiingereza ni lugha ya msingi ya app (kama website); lugha ya mmiliki kutoka backend inashinda baada ya kuingia.
 - Arifa nje ya app ni FCM (bure); vitambulisho vya Firebase vinaingia kwa `--dart-define` kutoka kundi la env `firebase` la Codemagic (hakuna google-services.json wala Gradle plugin). Bila hivyo push inazimwa kimya.
 - Channel ya Android `jamiilite_events` (umuhimu wa juu) inaundwa kwenye `MainActivity.kt`; icon ya arifa ni `drawable/ic_notification.xml`.
+- Kufuli ni ya hiari (More › Usalama, au ombi la mara moja baada ya kuingia); majaribio 5 mabaya ya PIN = kutoka na kuingia kwa password, kwa sababu PIN ya tarakimu 4 isibahatishwe.
+- FLAG_SECURE inawaka tu kufuli ikiwa imewashwa, kwa sababu wamiliki wengine wanahitaji screenshots (mfano kutuma msaada).
+- `MainActivity` ni `FlutterFragmentActivity` na theme ni AppCompat, kwa sababu local_auth inavihitaji.
+- Build ya majaribio: anzisha build kwa API na `PUBLISH=false`; APK haipakiwi website.
 - `min_version` ikiwa juu ya toleo lililosakinishwa, sasisho ni la lazima (karatasi haifungiki).
 
 ## ✅ Hali
-- Muonekano mpya wa premium kwa skrini zote, live updates, kituo cha arifa na push (FCM); analyze na test zinapita. Toleo 1.1.0.
-- Bado haijajengwa kama APK (hakuna Android SDK hapa); Codemagic ndiyo itathibitisha Kotlin/Gradle.
+- Muonekano wa premium, live updates, kituo cha arifa, push (FCM) na kufuli ya PIN/kidole; analyze na test zinapita. Toleo 1.2.0 (1.1.0 iko hewani).
+- Hapa hakuna Android SDK; Codemagic ndiyo inathibitisha Kotlin/Gradle.
 
 ## 🎯 Hatua zinazofuata
-1. Firebase: project + app ya Android `tz.co.jamiitek.jamiilite`; kundi la env `firebase` (Codemagic); `FIREBASE_SERVICE_ACCOUNT` (Render)
-2. Toa 1.1.0 (tag `v1.1.0`), jaribu sasisho kutoka 1.0.0 na arifa app ikiwa imefungwa
-3. Kufuli ya alama ya kidole/PIN, ulinzi (FLAG_SECURE, root check), cache ya offline
+1. Jaribu APK 1.2.0 ya majaribio (kufuli, kidole, arifa) kwenye simu halisi, kisha itoe kwa wote
+2. Ulinzi zaidi: ukaguzi wa root/debugger, `network_security_config`
+3. Cache ya offline (muhtasari na mauzo bila mtandao)

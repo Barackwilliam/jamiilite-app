@@ -8,13 +8,15 @@ import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import androidx.core.content.FileProvider
-import io.flutter.embedding.android.FlutterActivity
+import android.view.WindowManager
+import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import java.io.File
 
 // Sasisho ndani ya app: Dart inapakua APK, hapa tunafungua installer ya Android.
-class MainActivity : FlutterActivity() {
+// FlutterFragmentActivity: local_auth (alama ya kidole) inahitaji FragmentActivity.
+class MainActivity : FlutterFragmentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         createNotificationChannel()
@@ -32,6 +34,20 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        // Kufuli ikiwa imewashwa: zuia screenshots na picha ya app kwenye "recent apps".
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "tz.co.jamiitek.jamiilite/secure")
+            .setMethodCallHandler { call, result ->
+                if (call.method != "setSecure") {
+                    result.notImplemented()
+                    return@setMethodCallHandler
+                }
+                if (call.arguments == true) {
+                    window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                } else {
+                    window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                }
+                result.success(null)
+            }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "tz.co.jamiitek.jamiilite/installer")
             .setMethodCallHandler { call, result ->
                 if (call.method != "install") {

@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'live.dart';
+import 'lock.dart';
 import 'push.dart';
 import 'screens/events.dart';
 import 'screens/notifications.dart' show NotificationsScreen;
@@ -17,6 +19,7 @@ import 'session.dart';
 import 'theme.dart';
 import 'update/update.dart';
 import 'widgets/common.dart';
+import 'widgets/kit.dart';
 import 'widgets/ui.dart';
 
 /// Picha za skrini tu (`--dart-define=SHOWCASE=true` + `?screen=`): kufuli, offline, kosa.
@@ -30,6 +33,7 @@ void main() {
     JamiiLiteApp(
       session: session,
       live: LiveFeed(session, seedForShowcase: _showcase),
+      lock: AppLock()..load(),
     ),
   );
 }
@@ -38,18 +42,29 @@ void main() {
 final navigatorKey = GlobalKey<NavigatorState>();
 
 class JamiiLiteApp extends StatelessWidget {
-  const JamiiLiteApp({super.key, required this.session, required this.live});
+  const JamiiLiteApp({super.key, required this.session, required this.live, required this.lock});
 
   final Session session;
   final LiveFeed live;
+  final AppLock lock;
 
   @override
   Widget build(BuildContext context) {
     return AppScope(
       session: session,
-      child: LiveScope(
-        feed: live,
-        child: MaterialApp(navigatorKey: navigatorKey, title: 'JamiiLite 5G', debugShowCheckedModeBanner: false, theme: buildTheme(), home: const _Root()),
+      child: LockScope(
+        lock: lock,
+        child: LiveScope(
+          feed: live,
+          child: MaterialApp(
+            navigatorKey: navigatorKey,
+            title: 'JamiiLite 5G',
+            debugShowCheckedModeBanner: false,
+            theme: buildTheme(),
+            home: const _Root(),
+            builder: (context, child) => _LockGate(child: child ?? const SizedBox()),
+          ),
+        ),
       ),
     );
   }
@@ -78,9 +93,75 @@ class _Root extends StatelessWidget {
       );
     }
     if (s.signedIn && (showcaseScreen == 'lock' || showcaseScreen == 'pin')) {
-      return LockScreen(onUnlock: () {}, startWithPin: showcaseScreen == 'pin');
+      return LockScreen(lock: LockScope.of(context), startWithPin: showcaseScreen == 'pin');
     }
     return s.signedIn ? const HomeShell() : const LoginScreen();
+  }
+}
+
+/// Inafunika app nzima (pamoja na kurasa zilizofunguliwa juu) kufuli ikiwa imefungwa.
+class _LockGate extends StatefulWidget {
+  const _LockGate({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_LockGate> createState() => _LockGateState();
+}
+
+class _LockGateState extends State<_LockGate> {
+  late final AppLifecycleListener _lifecycle;
+  AppLock? _lock;
+  Session? _session;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(onHide: () => _lock?.onHidden(), onShow: () => _lock?.onShown());
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _lock = LockScope.of(context);
+    final session = AppScope.of(context);
+    if (_session != session) {
+      _session?.removeListener(_onSession);
+      _session = session..addListener(_onSession);
+    }
+  }
+
+  // Mmiliki akitoka, kufuli yake inafutwa (mwingine akiingia kwenye simu hii aweke yake).
+  void _onSession() {
+    final lock = _lock;
+    if (lock != null && _session?.ready == true && !_session!.signedIn && lock.enabled) lock.clear();
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    _session?.removeListener(_onSession);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final lock = LockScope.of(context);
+    final s = AppScope.of(context);
+    final cover = s.signedIn && !_showcase && (!lock.ready || (lock.enabled && lock.locked));
+    return Stack(
+      children: [
+        // Maudhui ya app hayasomwi na msomaji wa skrini wala kuguswa ikiwa imefungwa.
+        ExcludeSemantics(
+          excluding: cover,
+          child: AbsorbPointer(absorbing: cover, child: widget.child),
+        ),
+        if (cover)
+          Positioned.fill(
+            child: lock.ready ? LockScreen(lock: lock) : const ColoredBox(color: Brand.night),
+          ),
+      ],
+    );
   }
 }
 
@@ -142,6 +223,7 @@ class _HomeShellState extends State<HomeShell> {
     // Sasisho: app ikifunguliwa na ikirudi mbele (si zaidi ya mara moja kila saa 6).
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _check();
+      _offerLock();
       // Picha za skrini tu (SHOWCASE): fungua ukurasa wa ndani moja kwa moja.
       final page = switch (showcaseScreen) {
         'wallet' => const WalletScreen(),
@@ -173,6 +255,29 @@ class _HomeShellState extends State<HomeShell> {
       },
       onPause: () => _live?.pause(),
     );
+  }
+
+  /// Mara moja baada ya kuingia: pendekeza kufuli (kidole/PIN) kama bado haijawashwa.
+  Future<void> _offerLock() async {
+    if (_showcase || !mounted) return;
+    final lock = LockScope.of(context);
+    final s = AppScope.of(context);
+    final prefs = await SharedPreferences.getInstance();
+    if (lock.enabled || prefs.getBool('lock:offered') == true || !mounted) return;
+    await prefs.setBool('lock:offered', true);
+    await Future<void>.delayed(const Duration(milliseconds: 900));
+    if (!mounted) return;
+    final yes = await confirmSheet(
+      context,
+      title: s.t('Linda app yako'),
+      message: lock.biometricAvailable
+          ? s.t('Weka PIN na alama ya kidole ili mtu akishika simu yako asione mauzo wala kutoa pesa.')
+          : s.t('Weka PIN ili mtu akishika simu yako asione mauzo wala kutoa pesa.'),
+      confirm: s.t('Weka kufuli sasa'),
+      cancel: s.t('Baadaye'),
+      icon: Icons.lock_rounded,
+    );
+    if (yes && mounted) await setupPin(context, lock);
   }
 
   void _check() {

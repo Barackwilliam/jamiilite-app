@@ -5,10 +5,12 @@ import 'package:url_launcher/url_launcher.dart';
 import '../api.dart';
 import '../format.dart';
 import '../live.dart';
+import '../lock.dart';
 import '../session.dart';
 import '../theme.dart';
 import '../widgets/kit.dart';
 import '../widgets/ui.dart';
+import 'lock.dart' show setupPin, verifyOwner;
 import 'notifications.dart';
 import 'packages.dart';
 import 'sales.dart';
@@ -153,6 +155,8 @@ class MoreScreen extends StatelessWidget {
             ],
           ),
         ),
+        Label(s.t('Usalama')),
+        const _SecurityCard(),
         Label(s.t('Msaada')),
         Glass(
           padding: const EdgeInsets.symmetric(vertical: 6),
@@ -298,6 +302,61 @@ class _Row extends StatelessWidget {
             trailing ?? (onTap != null ? const Icon(Icons.chevron_right_rounded, color: soft) : const SizedBox()),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Kufuli ya app: kuwasha/kuzima (kwa uthibitisho), alama ya kidole na kubadilisha PIN.
+class _SecurityCard extends StatelessWidget {
+  const _SecurityCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppScope.of(context);
+    final lock = LockScope.of(context);
+
+    Future<void> toggle(bool on) async {
+      if (on) {
+        await setupPin(context, lock);
+        return;
+      }
+      if (!await verifyOwner(context, lock)) return;
+      await lock.clear();
+      if (context.mounted) showNotice(context, NoticeKind.info, s.t('Kufuli imezimwa'));
+    }
+
+    Future<void> toggleBio(bool on) async {
+      if (on && !await lock.authenticate(s.t('Thibitisha alama ya kidole'))) return;
+      await lock.setBiometric(on);
+    }
+
+    Future<void> changePin() async {
+      if (!await verifyOwner(context, lock)) return;
+      if (context.mounted) await setupPin(context, lock);
+    }
+
+    return Glass(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Column(
+        children: [
+          _Row(
+            icon: lock.enabled ? Icons.lock_rounded : Icons.lock_open_rounded,
+            color: lock.enabled ? Brand.green : Brand.yellow,
+            title: s.t('Kufuli ya app'),
+            subtitle: lock.enabled ? s.t('Imewashwa · inafunga baada ya sekunde 30 nyuma') : s.t('Imezimwa · mtu yeyote anaweza kufungua'),
+            trailing: Switch(value: lock.enabled, onChanged: toggle, activeThumbColor: ink, activeTrackColor: Brand.yellow),
+          ),
+          if (lock.enabled && lock.biometricAvailable)
+            _Row(
+              icon: Icons.fingerprint_rounded,
+              color: Brand.cyan,
+              title: s.t('Alama ya kidole'),
+              subtitle: s.t('Fungua kwa kidole au uso'),
+              trailing: Switch(value: lock.biometric, onChanged: toggleBio, activeThumbColor: ink, activeTrackColor: Brand.yellow),
+            ),
+          if (lock.enabled) _Row(icon: Icons.dialpad_rounded, color: const Color(0xFFB18CFF), title: s.t('Badilisha PIN'), onTap: changePin),
+        ],
       ),
     );
   }
