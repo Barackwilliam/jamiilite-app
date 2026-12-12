@@ -4,6 +4,8 @@
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
     <!-- Arifa (push) za mauzo na salio: Android 13+ inamuuliza mmiliki -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <!-- Kufuli ya app kwa alama ya kidole/uso -->
+    <uses-permission android:name="android.permission.USE_BIOMETRIC"/>
     <application
         android:label="JamiiLite 5G"
         android:name="${applicationName}"

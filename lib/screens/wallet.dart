@@ -69,7 +69,7 @@ class _WalletScreenState extends State<WalletScreen> {
           final withdrawals = (w['withdrawals'] as List? ?? const []).cast<Map>();
           final ledger = (w['ledger'] as List? ?? const []).cast<Map>();
           return RefreshIndicator(
-            color: Brand.orange,
+            color: Brand.accent,
             onRefresh: reload,
             child: ListView(
               padding: const EdgeInsets.fromLTRB(18, 0, 18, 40),
@@ -117,7 +117,7 @@ class _WalletScreenState extends State<WalletScreen> {
                         Text(
                           s.t('Salio likiongezeka kutoka mauzo, utaweza kutoa hapa.'),
                           textAlign: TextAlign.center,
-                          style: const TextStyle(color: soft, fontSize: 12.5),
+                          style: TextStyle(color: soft, fontSize: 12.5),
                         ),
                       ],
                     ],
@@ -160,9 +160,16 @@ class _BalanceHero extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(22, 22, 22, 22),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(28),
-        gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF1B4FD6), Color(0xFF0B2A86), Color(0xFF061B5C)]),
-        border: Border.all(color: Colors.white.withValues(alpha: .14)),
-        boxShadow: [BoxShadow(color: const Color(0xFF1E6BFF).withValues(alpha: .4), blurRadius: 40, spreadRadius: -14, offset: const Offset(0, 20))],
+        gradient: Brand.hero,
+        border: Border.all(color: Colors.white.withValues(alpha: .1)),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF4D5BFF).withValues(alpha: Brand.dark ? .3 : .25),
+            blurRadius: 40,
+            spreadRadius: -14,
+            offset: const Offset(0, 20),
+          ),
+        ],
       ),
       clipBehavior: Clip.antiAlias,
       child: Stack(
@@ -176,7 +183,7 @@ class _BalanceHero extends StatelessWidget {
               height: 220,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                gradient: RadialGradient(colors: [Brand.yellow.withValues(alpha: .35), Brand.yellow.withValues(alpha: 0)]),
+                gradient: RadialGradient(colors: [const Color(0xFF8C7BFF).withValues(alpha: .35), const Color(0xFF8C7BFF).withValues(alpha: 0)]),
               ),
             ),
           ),
@@ -214,8 +221,8 @@ class _BalanceHero extends StatelessWidget {
 
 (Color, String) withdrawalStatus(String status) => switch (status) {
   'paid' => (Brand.green, 'paid'),
-  'rejected' => (const Color(0xFFFF6B6B), 'rejected'),
-  _ => (Brand.yellow, 'pending'),
+  'rejected' => (Brand.red, 'rejected'),
+  _ => (Brand.accent, 'pending'),
 };
 
 class _WithdrawalRow extends StatelessWidget {
@@ -236,9 +243,9 @@ class _WithdrawalRow extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(tsh(x['amount'] as num), style: headline.copyWith(fontSize: 15.5, color: Colors.white)),
+                Text(tsh(x['amount'] as num), style: headline.copyWith(fontSize: 15.5, color: Brand.text)),
                 const SizedBox(height: 2),
-                Text('${phoneDisplay(x['phone'] as String?)} · ${shortTime(x['created_at'] as String?)}', style: const TextStyle(color: soft, fontSize: 12.5)),
+                Text('${phoneDisplay(x['phone'] as String?)} · ${shortTime(x['created_at'] as String?)}', style: TextStyle(color: soft, fontSize: 12.5)),
               ],
             ),
           ),
@@ -268,7 +275,7 @@ class _LedgerRow extends StatelessWidget {
           Container(
             width: 34,
             height: 34,
-            decoration: BoxDecoration(shape: BoxShape.circle, color: (plus ? Brand.green : Colors.white).withValues(alpha: .1)),
+            decoration: BoxDecoration(shape: BoxShape.circle, color: (plus ? Brand.green : Brand.fg).withValues(alpha: .08)),
             child: Icon(plus ? Icons.south_west_rounded : Icons.north_east_rounded, size: 17, color: plus ? Brand.green : soft),
           ),
           const SizedBox(width: 12),
@@ -280,13 +287,13 @@ class _LedgerRow extends StatelessWidget {
                   text,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 14),
+                  style: TextStyle(color: Brand.text, fontWeight: FontWeight.w600, fontSize: 14),
                 ),
-                Text(shortTime(e['created_at'] as String?), style: const TextStyle(color: soft, fontSize: 12)),
+                Text(shortTime(e['created_at'] as String?), style: TextStyle(color: soft, fontSize: 12)),
               ],
             ),
           ),
-          Text('${plus ? '+' : ''}${number(amount)}', style: headline.copyWith(fontSize: 14.5, color: plus ? Brand.green : Colors.white)),
+          Text('${plus ? '+' : ''}${number(amount)}', style: headline.copyWith(fontSize: 14.5, color: plus ? Brand.green : Brand.text)),
         ],
       ),
     );
@@ -342,17 +349,21 @@ class _ConfirmWithdrawState extends State<_ConfirmWithdraw> {
       children: [
         Container(
           padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(color: Colors.black.withValues(alpha: .25), borderRadius: BorderRadius.circular(18)),
+          decoration: BoxDecoration(
+            color: Brand.well,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: Brand.line),
+          ),
           child: Row(
             children: [
-              const IconTile(icon: Icons.north_east_rounded, color: Brand.yellow, size: 46),
+              IconTile(icon: Icons.north_east_rounded, color: Brand.accent, size: 46),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(tsh(widget.amount), style: headline.copyWith(fontSize: 22, color: Colors.white)),
-                    Text('${s.t('kwenda')} ${widget.phone}', style: const TextStyle(color: soft, fontSize: 13)),
+                    Text(tsh(widget.amount), style: headline.copyWith(fontSize: 22, color: Brand.text)),
+                    Text('${s.t('kwenda')} ${widget.phone}', style: TextStyle(color: soft, fontSize: 13)),
                   ],
                 ),
               ),

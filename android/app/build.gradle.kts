@@ -61,4 +61,6 @@ flutter {
 dependencies {
     // FileProvider: kumpa installer APK iliyopakuliwa (sasisho ndani ya app)
     implementation("androidx.core:core:1.13.1")
+    // Theme ya AppCompat: local_auth (alama ya kidole) inaihitaji kwenye Android 8 na chini
+    implementation("androidx.appcompat:appcompat:1.7.0")
 }

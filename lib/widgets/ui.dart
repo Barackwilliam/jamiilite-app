@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../format.dart';
 import '../theme.dart';
 
-/// Kadi ya "kioo": msingi wa kila kipande cha UI mpya.
+/// Kadi: msingi wa kila kipande cha UI (rangi ya kadi, mpaka mwembamba, kivuli laini mwangani).
 class Glass extends StatelessWidget {
   const Glass({super.key, required this.child, this.padding = const EdgeInsets.all(18), this.onTap, this.radius = 24, this.glow});
 
@@ -21,13 +21,18 @@ class Glass extends StatelessWidget {
       padding: padding,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(radius),
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Colors.white.withValues(alpha: .075), Colors.white.withValues(alpha: .02)],
-        ),
-        border: Border.all(color: Colors.white.withValues(alpha: .09)),
-        boxShadow: [if (glow != null) BoxShadow(color: glow!.withValues(alpha: .22), blurRadius: 40, spreadRadius: -12, offset: const Offset(0, 18))],
+        color: Brand.card,
+        border: Border.all(color: Brand.line),
+        boxShadow: [
+          ...Brand.shadow,
+          if (glow != null)
+            BoxShadow(
+              color: glow!.withValues(alpha: Brand.dark ? .16 : .12),
+              blurRadius: 40,
+              spreadRadius: -14,
+              offset: const Offset(0, 18),
+            ),
+        ],
       ),
       child: child,
     );
@@ -60,16 +65,17 @@ class CountUp extends StatelessWidget {
 
 /// Nukta ya kijani inayopiga: data ni ya sasa hivi.
 class LivePill extends StatefulWidget {
-  const LivePill({super.key, required this.label, this.color = Brand.green});
+  const LivePill({super.key, required this.label, this.color});
 
   final String label;
-  final Color color;
+  final Color? color;
 
   @override
   State<LivePill> createState() => _LivePillState();
 }
 
 class _LivePillState extends State<LivePill> with SingleTickerProviderStateMixin {
+  Color get _color => widget.color ?? Brand.green;
   late final _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 1600))..repeat();
 
   @override
@@ -83,9 +89,9 @@ class _LivePillState extends State<LivePill> with SingleTickerProviderStateMixin
     return Container(
       padding: const EdgeInsets.fromLTRB(9, 6, 12, 6),
       decoration: BoxDecoration(
-        color: widget.color.withValues(alpha: .12),
+        color: _color.withValues(alpha: .12),
         borderRadius: BorderRadius.circular(99),
-        border: Border.all(color: widget.color.withValues(alpha: .3)),
+        border: Border.all(color: _color.withValues(alpha: .3)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -103,13 +109,13 @@ class _LivePillState extends State<LivePill> with SingleTickerProviderStateMixin
                     height: 6 + 8 * _c.value,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: widget.color.withValues(alpha: .45 * (1 - _c.value)),
+                      color: _color.withValues(alpha: .45 * (1 - _c.value)),
                     ),
                   ),
                   Container(
                     width: 7,
                     height: 7,
-                    decoration: BoxDecoration(shape: BoxShape.circle, color: widget.color),
+                    decoration: BoxDecoration(shape: BoxShape.circle, color: _color),
                   ),
                 ],
               ),
@@ -118,7 +124,7 @@ class _LivePillState extends State<LivePill> with SingleTickerProviderStateMixin
           const SizedBox(width: 6),
           Text(
             widget.label,
-            style: TextStyle(color: widget.color, fontWeight: FontWeight.w700, fontSize: 12.5),
+            style: TextStyle(color: _color, fontWeight: FontWeight.w700, fontSize: 12.5),
           ),
         ],
       ),
@@ -157,7 +163,7 @@ class AreaChart extends StatelessWidget {
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 11.5,
-                      color: i == labels.length - 1 ? Brand.orange : Brand.muted,
+                      color: i == labels.length - 1 ? Brand.text : Brand.muted,
                       fontWeight: i == labels.length - 1 ? FontWeight.w700 : FontWeight.w500,
                     ),
                   ),
@@ -183,7 +189,7 @@ class _AreaPainter extends CustomPainter {
     final step = size.width / values.length;
     final pts = [for (var i = 0; i < values.length; i++) Offset(step * (i + .5), size.height - 8 - (size.height - 24) * (values[i] / maxV) * t)];
     final grid = Paint()
-      ..color = Colors.white.withValues(alpha: .06)
+      ..color = Brand.fg.withValues(alpha: .06)
       ..strokeWidth = 1;
     for (var g = 0; g < 3; g++) {
       final y = 8 + (size.height - 16) * g / 2;
@@ -205,21 +211,21 @@ class _AreaPainter extends CustomPainter {
         ..shader = LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [Brand.orange.withValues(alpha: .38), Brand.orange.withValues(alpha: 0)],
+          colors: [Brand.accent.withValues(alpha: .38), Brand.accent.withValues(alpha: 0)],
         ).createShader(Offset.zero & size),
     );
     canvas.drawPath(
       line,
       Paint()
-        ..shader = const LinearGradient(colors: [Brand.yellow, Brand.orange2]).createShader(Offset.zero & size)
+        ..shader = LinearGradient(colors: [Brand.accent, Brand.violet]).createShader(Offset.zero & size)
         ..style = PaintingStyle.stroke
         ..strokeWidth = 3
         ..strokeCap = StrokeCap.round,
     );
     final last = pts.last;
-    canvas.drawCircle(last, 9, Paint()..color = Brand.orange.withValues(alpha: .25));
-    canvas.drawCircle(last, 5, Paint()..color = Brand.orange);
-    canvas.drawCircle(last, 2.2, Paint()..color = Colors.white);
+    canvas.drawCircle(last, 9, Paint()..color = Brand.accent.withValues(alpha: .25));
+    canvas.drawCircle(last, 5, Paint()..color = Brand.accent);
+    canvas.drawCircle(last, 2.2, Paint()..color = Brand.card);
   }
 
   @override
@@ -240,8 +246,8 @@ class Notice extends StatelessWidget {
   final VoidCallback? onClose;
 
   static (Color, IconData) style(NoticeKind kind) => switch (kind) {
-    NoticeKind.error => (const Color(0xFFFF6B6B), Icons.error_rounded),
-    NoticeKind.offline => (Brand.yellow, Icons.cloud_off_rounded),
+    NoticeKind.error => (Brand.red, Icons.error_rounded),
+    NoticeKind.offline => (Brand.gold, Icons.cloud_off_rounded),
     NoticeKind.success => (Brand.green, Icons.check_circle_rounded),
     NoticeKind.info => (Brand.cyan, Icons.info_rounded),
   };
@@ -252,10 +258,16 @@ class Notice extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(14, 14, 10, 14),
       decoration: BoxDecoration(
-        color: Color.alphaBlend(color.withValues(alpha: .13), const Color(0xF20A1733)),
+        color: Color.alphaBlend(color.withValues(alpha: Brand.dark ? .10 : .06), Brand.card),
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: color.withValues(alpha: .45)),
-        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .35), blurRadius: 24, offset: const Offset(0, 10))],
+        border: Border.all(color: color.withValues(alpha: .35)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: Brand.dark ? .4 : .12),
+            blurRadius: 24,
+            offset: const Offset(0, 10),
+          ),
+        ],
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -273,12 +285,9 @@ class Notice extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14.5, color: Brand.text),
+                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14.5, color: Brand.text),
                 ),
-                if (message != null) ...[
-                  const SizedBox(height: 3),
-                  Text(message!, style: const TextStyle(color: Color(0xFFB9C4D8), fontSize: 13, height: 1.35)),
-                ],
+                if (message != null) ...[const SizedBox(height: 3), Text(message!, style: TextStyle(color: Brand.text2, fontSize: 13, height: 1.35))],
                 if (action != null) ...[
                   const SizedBox(height: 8),
                   GestureDetector(
@@ -296,7 +305,7 @@ class Notice extends StatelessWidget {
             IconButton(
               visualDensity: VisualDensity.compact,
               onPressed: onClose,
-              icon: const Icon(Icons.close_rounded, size: 18, color: Brand.muted),
+              icon: Icon(Icons.close_rounded, size: 18, color: Brand.muted),
             ),
         ],
       ),
@@ -367,7 +376,7 @@ class _SkeletonState extends State<Skeleton> with SingleTickerProviderStateMixin
           gradient: LinearGradient(
             begin: Alignment(-1 + 2.5 * _c.value - 1, 0),
             end: Alignment(-1 + 2.5 * _c.value, 0),
-            colors: [Colors.white.withValues(alpha: .05), Colors.white.withValues(alpha: .12), Colors.white.withValues(alpha: .05)],
+            colors: [Brand.fg.withValues(alpha: .05), Brand.fg.withValues(alpha: .12), Brand.fg.withValues(alpha: .05)],
           ),
         ),
       ),
@@ -397,13 +406,10 @@ class QuickAction extends StatelessWidget {
               width: 56,
               height: 56,
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(18),
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [color.withValues(alpha: .28), color.withValues(alpha: .1)],
-                ),
-                border: Border.all(color: color.withValues(alpha: .35)),
+                shape: BoxShape.circle,
+                color: Brand.card,
+                border: Border.all(color: Brand.line),
+                boxShadow: Brand.shadow,
               ),
               child: Icon(icon, color: color, size: 26),
             ),
@@ -412,7 +418,7 @@ class QuickAction extends StatelessWidget {
               label,
               textAlign: TextAlign.center,
               maxLines: 2,
-              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, height: 1.2),
+              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, height: 1.2, color: Brand.text2),
             ),
           ],
         ),
@@ -435,13 +441,15 @@ class SectionHead extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(4, 24, 4, 12),
       child: Row(
         children: [
-          Expanded(child: Text(title, style: headline.copyWith(fontSize: 17))),
+          Expanded(
+            child: Text(title, style: headline.copyWith(fontSize: 18, color: Brand.text)),
+          ),
           if (action != null)
             GestureDetector(
               onTap: onAction,
               child: Text(
                 action!,
-                style: const TextStyle(color: Brand.orange, fontWeight: FontWeight.w700, fontSize: 13),
+                style: TextStyle(color: Brand.accent, fontWeight: FontWeight.w700, fontSize: 13),
               ),
             ),
         ],
@@ -467,7 +475,7 @@ class BrandLogo extends StatelessWidget {
         boxShadow: glow
             ? [
                 BoxShadow(
-                  color: const Color(0xFF1E6BFF).withValues(alpha: .45),
+                  color: const Color(0xFF1E6BFF).withValues(alpha: Brand.dark ? .4 : .2),
                   blurRadius: size * .45,
                   spreadRadius: -size * .08,
                   offset: Offset(0, size * .1),
@@ -476,6 +484,128 @@ class BrandLogo extends StatelessWidget {
             : null,
       ),
       child: Image.asset('assets/brand/logo.webp', width: size, height: size, filterQuality: FilterQuality.medium, semanticLabel: 'JamiiLite 5G'),
+    );
+  }
+}
+
+/// Pete ya kipimo (mauzo ya leo): mstari wa rangi unajaa, na alama ndogo kuzunguka.
+class RingGauge extends StatelessWidget {
+  const RingGauge({super.key, required this.value, required this.child, this.size = 240});
+
+  final double value;
+  final Widget child;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: value.clamp(0, 1)),
+      duration: const Duration(milliseconds: 1200),
+      curve: Curves.easeOutCubic,
+      builder: (_, v, inner) => SizedBox(
+        width: size,
+        height: size,
+        child: CustomPaint(
+          painter: _RingPainter(v, Brand.accent, Brand.violet, Brand.fg, Brand.dark),
+          child: Center(child: inner),
+        ),
+      ),
+      child: child,
+    );
+  }
+}
+
+class _RingPainter extends CustomPainter {
+  _RingPainter(this.v, this.a, this.b, this.fg, this.dark);
+
+  final double v;
+  final Color a, b, fg;
+  final bool dark;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = size.center(Offset.zero);
+    final r = size.width / 2 - 12;
+    // Alama ndogo kuzunguka pete.
+    final tick = Paint()
+      ..color = fg.withValues(alpha: dark ? .16 : .14)
+      ..strokeWidth = 1.6
+      ..strokeCap = StrokeCap.round;
+    for (var i = 0; i < 60; i++) {
+      final t = -math.pi / 2 + i * 2 * math.pi / 60;
+      final d = Offset(math.cos(t), math.sin(t));
+      canvas.drawLine(c + d * (r + 6), c + d * (r + (i % 5 == 0 ? 11 : 8)), tick);
+    }
+    final rect = Rect.fromCircle(center: c, radius: r - 8);
+    canvas.drawArc(
+      rect,
+      0,
+      2 * math.pi,
+      false,
+      Paint()
+        ..color = fg.withValues(alpha: dark ? .07 : .07)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 14,
+    );
+    // Kiini cha ndani chenye rangi hafifu.
+    canvas.drawCircle(
+      c,
+      r - 22,
+      Paint()
+        ..shader = RadialGradient(
+          colors: [
+            a.withValues(alpha: dark ? .10 : .06),
+            a.withValues(alpha: 0),
+          ],
+        ).createShader(Rect.fromCircle(center: c, radius: r - 22)),
+    );
+    if (v <= 0) return;
+    final sweep = 2 * math.pi * v;
+    canvas.drawArc(
+      rect,
+      -math.pi / 2,
+      sweep,
+      false,
+      Paint()
+        ..shader = SweepGradient(startAngle: 0, endAngle: 2 * math.pi, colors: [a, b, a], transform: const GradientRotation(-math.pi / 2)).createShader(rect)
+        ..style = PaintingStyle.stroke
+        ..strokeCap = StrokeCap.round
+        ..strokeWidth = 14,
+    );
+    final end = -math.pi / 2 + sweep;
+    final dot = c + Offset(math.cos(end), math.sin(end)) * (r - 8);
+    canvas.drawCircle(dot, 10, Paint()..color = b.withValues(alpha: .25));
+    canvas.drawCircle(dot, 5, Paint()..color = Colors.white);
+  }
+
+  @override
+  bool shouldRepaint(_RingPainter old) => old.v != v || old.a != a || old.dark != dark;
+}
+
+/// Picha ya mmiliki: herufi ya kwanza ya biashara ndani ya duara.
+class Avatar extends StatelessWidget {
+  const Avatar({super.key, required this.name, this.size = 46});
+
+  final String name;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final letter = name.trim().isEmpty ? 'J' : name.trim()[0].toUpperCase();
+    return Container(
+      width: size,
+      height: size,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: Brand.card,
+        border: Border.all(color: Brand.line),
+        boxShadow: Brand.shadow,
+      ),
+      child: Text(
+        letter,
+        style: headline.copyWith(fontSize: size * .4, color: Brand.text),
+      ),
     );
   }
 }

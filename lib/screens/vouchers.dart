@@ -64,7 +64,7 @@ class _VouchersScreenState extends State<VouchersScreen> {
         final selected = packages.where((p) => p['id'] == _package).firstOrNull;
         final price = (selected?['price'] as num?) ?? 0;
         return RefreshIndicator(
-          color: Brand.orange,
+          color: Brand.accent,
           onRefresh: reload,
           child: ListView(
             padding: const EdgeInsets.fromLTRB(18, 14, 18, 120),
@@ -81,7 +81,7 @@ class _VouchersScreenState extends State<VouchersScreen> {
               else if (packages.isEmpty)
                 EmptyHero(
                   icon: Icons.inventory_2_rounded,
-                  color: Brand.yellow,
+                  color: Brand.accent,
                   title: s.t('Weka vifurushi kwanza'),
                   text: s.t('Chagua bei na muda wa vifurushi vyako, kisha utengeneze vocha.'),
                   action: GoldButton(
@@ -94,7 +94,7 @@ class _VouchersScreenState extends State<VouchersScreen> {
                 )
               else
                 Glass(
-                  glow: Brand.orange,
+                  glow: Brand.accent,
                   padding: const EdgeInsets.fromLTRB(0, 20, 0, 20),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -149,10 +149,10 @@ class _VouchersScreenState extends State<VouchersScreen> {
                                         child: Text(
                                           '$_count',
                                           key: ValueKey(_count),
-                                          style: headline.copyWith(fontSize: 40, color: Colors.white),
+                                          style: headline.copyWith(fontSize: 40, color: Brand.text),
                                         ),
                                       ),
-                                      Text(s.t('vocha'), style: const TextStyle(color: soft, fontSize: 13)),
+                                      Text(s.t('vocha'), style: TextStyle(color: soft, fontSize: 13)),
                                     ],
                                   ),
                                 ),
@@ -181,15 +181,15 @@ class _VouchersScreenState extends State<VouchersScreen> {
                         padding: const EdgeInsets.symmetric(horizontal: 18),
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
-                          decoration: BoxDecoration(color: Colors.black.withValues(alpha: .22), borderRadius: BorderRadius.circular(14)),
+                          decoration: BoxDecoration(color: Brand.well, borderRadius: BorderRadius.circular(14)),
                           child: Row(
                             children: [
-                              const Icon(Icons.payments_outlined, color: soft, size: 19),
+                              Icon(Icons.payments_outlined, color: soft, size: 19),
                               const SizedBox(width: 10),
                               Expanded(
-                                child: Text('${s.t('Thamani')} · $_count × ${tsh(price)}', style: const TextStyle(color: soft, fontSize: 13.5)),
+                                child: Text('${s.t('Thamani')} · $_count × ${tsh(price)}', style: TextStyle(color: soft, fontSize: 13.5)),
                               ),
-                              Text(tsh(_count * price), style: headline.copyWith(fontSize: 16, color: Brand.yellow)),
+                              Text(tsh(_count * price), style: headline.copyWith(fontSize: 16, color: Brand.accent)),
                             ],
                           ),
                         ),
@@ -228,17 +228,17 @@ class _VouchersScreenState extends State<VouchersScreen> {
           alignment: Alignment.center,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            border: Border.all(color: Brand.yellow.withValues(alpha: .6)),
+            border: Border.all(color: Brand.accent.withValues(alpha: .6)),
           ),
           child: Text(
             n,
-            style: const TextStyle(color: Brand.yellow, fontSize: 11.5, fontWeight: FontWeight.w800),
+            style: TextStyle(color: Brand.accent, fontSize: 11.5, fontWeight: FontWeight.w800),
           ),
         ),
         const SizedBox(width: 10),
         Text(
           text,
-          style: const TextStyle(color: Color(0xFFD5DDF0), fontWeight: FontWeight.w700, fontSize: 14.5),
+          style: TextStyle(color: Brand.text2, fontWeight: FontWeight.w700, fontSize: 14.5),
         ),
       ],
     ),
@@ -281,11 +281,11 @@ class _PackageTicket extends StatelessWidget {
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(20),
-          gradient: selected
-              ? const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFFFD45C), Brand.yellow, Brand.orange2])
-              : LinearGradient(colors: [Colors.white.withValues(alpha: .07), Colors.white.withValues(alpha: .03)]),
-          border: Border.all(color: selected ? Colors.transparent : Colors.white.withValues(alpha: .1)),
-          boxShadow: selected ? [BoxShadow(color: Brand.orange.withValues(alpha: .45), blurRadius: 22, spreadRadius: -8, offset: const Offset(0, 10))] : null,
+          color: selected ? Brand.pill : Brand.card,
+          border: Border.all(color: selected ? Brand.pill : Brand.line),
+          boxShadow: selected
+              ? [BoxShadow(color: Brand.accent.withValues(alpha: .3), blurRadius: 22, spreadRadius: -8, offset: const Offset(0, 10))]
+              : Brand.shadow,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -308,11 +308,11 @@ class _PackageTicket extends StatelessWidget {
               '${package['name']}',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14, color: selected ? ink : Colors.white),
+              style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14, color: selected ? ink : Brand.text),
             ),
             const SizedBox(height: 2),
             FittedBox(
-              child: Text(tsh(package['price'] as num), style: headline.copyWith(fontSize: 19, color: selected ? ink : Brand.yellow)),
+              child: Text(tsh(package['price'] as num), style: headline.copyWith(fontSize: 19, color: selected ? ink : Brand.text)),
             ),
           ],
         ),
@@ -337,13 +337,13 @@ class _BatchTicket extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.fromLTRB(18, 16, 14, 16),
         decoration: BoxDecoration(
-          gradient: LinearGradient(colors: [Colors.white.withValues(alpha: .08), Colors.white.withValues(alpha: .03)]),
+          gradient: LinearGradient(colors: [Brand.fg.withValues(alpha: .08), Brand.fg.withValues(alpha: .03)]),
           borderRadius: BorderRadius.circular(22),
-          border: Border.all(color: Colors.white.withValues(alpha: .09)),
+          border: Border.all(color: Brand.fg.withValues(alpha: .09)),
         ),
         child: Row(
           children: [
-            const IconTile(icon: Icons.confirmation_number_rounded, color: Brand.yellow, size: 48),
+            IconTile(icon: Icons.confirmation_number_rounded, color: Brand.accent, size: 48),
             const SizedBox(width: 14),
             Expanded(
               child: Column(
@@ -355,22 +355,22 @@ class _BatchTicket extends StatelessWidget {
                         child: Text(
                           '${batch['package']}',
                           overflow: TextOverflow.ellipsis,
-                          style: headline.copyWith(fontSize: 16, color: Colors.white),
+                          style: headline.copyWith(fontSize: 16, color: Brand.text),
                         ),
                       ),
                       const SizedBox(width: 8),
                       Text(
                         '× $count',
-                        style: const TextStyle(color: soft, fontWeight: FontWeight.w700),
+                        style: TextStyle(color: soft, fontWeight: FontWeight.w700),
                       ),
                     ],
                   ),
                   const SizedBox(height: 3),
-                  Text(shortTime(batch['created_at'] as String?), style: const TextStyle(color: soft, fontSize: 12.5)),
+                  Text(shortTime(batch['created_at'] as String?), style: TextStyle(color: soft, fontSize: 12.5)),
                   const SizedBox(height: 10),
                   ThinProgress(value: count == 0 ? 0 : used / count, color: Brand.green),
                   const SizedBox(height: 6),
-                  Text('$used / $count ${s.t('zimetumika')}', style: const TextStyle(color: soft, fontSize: 12)),
+                  Text('$used / $count ${s.t('zimetumika')}', style: TextStyle(color: soft, fontSize: 12)),
                 ],
               ),
             ),
@@ -430,7 +430,7 @@ class _Created extends StatelessWidget {
                 border: Border.all(color: Brand.green.withValues(alpha: .5)),
                 boxShadow: [BoxShadow(color: Brand.green.withValues(alpha: .35), blurRadius: 30)],
               ),
-              child: const Icon(Icons.check_rounded, color: Brand.green, size: 40),
+              child: Icon(Icons.check_rounded, color: Brand.green, size: 40),
             ),
           ),
         ),
@@ -448,13 +448,13 @@ class _Created extends StatelessWidget {
                 Container(
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: Colors.black.withValues(alpha: .25),
+                    color: Brand.well,
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: Colors.white.withValues(alpha: .08)),
+                    border: Border.all(color: Brand.fg.withValues(alpha: .08)),
                   ),
                   child: Text(
                     code,
-                    style: const TextStyle(fontFamily: 'monospace', fontWeight: FontWeight.w700, letterSpacing: 2.5, fontSize: 15, color: Colors.white),
+                    style: TextStyle(fontFamily: 'monospace', fontWeight: FontWeight.w700, letterSpacing: 2.5, fontSize: 15, color: Brand.text),
                   ),
                 ),
             ],

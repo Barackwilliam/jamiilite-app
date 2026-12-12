@@ -62,7 +62,7 @@ Future<void> checkForUpdate(BuildContext context, Session s, {bool force = false
       context: context,
       isDismissible: !required,
       enableDrag: !required,
-      backgroundColor: Brand.surface,
+      backgroundColor: Brand.card,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
       builder: (_) => PopScope(
         canPop: !required,
@@ -141,7 +141,7 @@ class _UpdateSheetState extends State<UpdateSheet> {
                   width: 52,
                   height: 52,
                   decoration: BoxDecoration(gradient: Brand.grad, borderRadius: BorderRadius.circular(16)),
-                  child: const Icon(Icons.system_update_rounded, color: Color(0xFF2A1702), size: 28),
+                  child: Icon(Icons.system_update_rounded, color: Brand.onAccent, size: 28),
                 ),
                 const SizedBox(width: 14),
                 Expanded(
@@ -150,7 +150,7 @@ class _UpdateSheetState extends State<UpdateSheet> {
                     children: [
                       Text(s.t('Toleo jipya la app'), style: headline.copyWith(fontSize: 18)),
                       const SizedBox(height: 2),
-                      Text('${r.version}$size', style: const TextStyle(color: Brand.muted)),
+                      Text('${r.version}$size', style: TextStyle(color: Brand.muted)),
                     ],
                   ),
                 ),
@@ -161,21 +161,21 @@ class _UpdateSheetState extends State<UpdateSheet> {
               widget.required
                   ? s.t('Toleo hili ni la lazima ili app iendelee kufanya kazi vizuri.')
                   : s.t('Kuna toleo jipya lenye maboresho. Sasisha sasa, data yako haipotei.'),
-              style: const TextStyle(color: Brand.muted, height: 1.4),
+              style: TextStyle(color: Brand.muted, height: 1.4),
             ),
             if (downloading) ...[
               const SizedBox(height: 16),
               ClipRRect(
                 borderRadius: BorderRadius.circular(8),
-                child: LinearProgressIndicator(value: _progress, minHeight: 8, color: Brand.orange, backgroundColor: Brand.line),
+                child: LinearProgressIndicator(value: _progress, minHeight: 8, color: Brand.accent, backgroundColor: Brand.line),
               ),
               const SizedBox(height: 6),
               Text(
                 _progress == null ? s.t('Inapakua…') : '${s.t('Inapakua…')} ${(_progress! * 100).round()}%',
-                style: const TextStyle(color: Brand.muted, fontSize: 12.5),
+                style: TextStyle(color: Brand.muted, fontSize: 12.5),
               ),
             ],
-            if (_message != null) ...[const SizedBox(height: 14), Text(_message!, style: const TextStyle(color: Brand.yellow))],
+            if (_message != null) ...[const SizedBox(height: 14), Text(_message!, style: TextStyle(color: Brand.accent))],
             const SizedBox(height: 18),
             PrimaryButton(label: _path == null ? s.t('Sasisha sasa') : s.t('Sakinisha'), icon: Icons.download_rounded, busy: _busy, onPressed: _go),
             if (!widget.required) TextButton(onPressed: _busy ? null : () => Navigator.of(context).pop(), child: Text(s.t('Baadaye'))),

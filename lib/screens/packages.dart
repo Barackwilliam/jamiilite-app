@@ -47,14 +47,14 @@ class _PackagesScreenState extends State<PackagesScreen> {
     return SubPage(
       title: s.t('Vifurushi'),
       subtitle: s.t('Bei na muda ambao wateja wanaona'),
-      action: GlassIcon(icon: Icons.add_rounded, color: Brand.yellow, onTap: () => _edit(s)),
+      action: GlassIcon(icon: Icons.add_rounded, color: Brand.accent, onTap: () => _edit(s)),
       child: Loader<Map<String, dynamic>>(
         key: _loader,
         load: () => s.api.get('packages/'),
         builder: (context, data, reload) {
           final items = (data['results'] as List).cast<Map>();
           return RefreshIndicator(
-            color: Brand.orange,
+            color: Brand.accent,
             onRefresh: reload,
             child: ListView(
               padding: const EdgeInsets.fromLTRB(18, 0, 18, 40),
@@ -63,7 +63,7 @@ class _PackagesScreenState extends State<PackagesScreen> {
                 if (items.isEmpty)
                   EmptyHero(
                     icon: Icons.inventory_2_rounded,
-                    color: Brand.yellow,
+                    color: Brand.accent,
                     title: s.t('Bado hakuna vifurushi'),
                     text: s.t('Anza na vifurushi 4 vilivyozoeleka (saa, siku, wiki, mwezi), kisha ubadilishe bei.'),
                     action: GoldButton(
@@ -88,9 +88,9 @@ class _PackagesScreenState extends State<PackagesScreen> {
 
 (Color, IconData) durationStyle(num minutes) {
   if (minutes < 1440) return (Brand.cyan, Icons.timer_outlined);
-  if (minutes < 10080) return (Brand.yellow, Icons.wb_sunny_outlined);
+  if (minutes < 10080) return (Brand.accent, Icons.wb_sunny_outlined);
   if (minutes < 43200) return (Brand.green, Icons.date_range_rounded);
-  return (const Color(0xFFB18CFF), Icons.calendar_month_rounded);
+  return (Brand.violet, Icons.calendar_month_rounded);
 }
 
 class _PackageCard extends StatelessWidget {
@@ -122,7 +122,7 @@ class _PackageCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('${p['name']}', style: headline.copyWith(fontSize: 17, color: Colors.white)),
+                      Text('${p['name']}', style: headline.copyWith(fontSize: 17, color: Brand.text)),
                       const SizedBox(height: 3),
                       Text(
                         [
@@ -130,16 +130,16 @@ class _PackageCard extends StatelessWidget {
                           if ('${p['rate_limit'] ?? ''}'.isNotEmpty) '${p['rate_limit']}',
                           if (((p['shared_users'] as num?) ?? 1) > 1) '${p['shared_users']} ${s.t('simu')}',
                         ].join(' · '),
-                        style: const TextStyle(color: soft, fontSize: 13),
+                        style: TextStyle(color: soft, fontSize: 13),
                       ),
                     ],
                   ),
                 ),
-                Text(tsh(p['price'] as num), style: headline.copyWith(fontSize: 18, color: Brand.yellow)),
+                Text(tsh(p['price'] as num), style: headline.copyWith(fontSize: 18, color: Brand.accent)),
               ],
             ),
             const SizedBox(height: 12),
-            Container(height: 1, color: Colors.white.withValues(alpha: .06)),
+            Container(height: 1, color: Brand.fg.withValues(alpha: .06)),
             const SizedBox(height: 4),
             Row(
               children: [
@@ -150,8 +150,8 @@ class _PackageCard extends StatelessWidget {
                   style: TextStyle(color: sold > 0 ? Brand.green : soft, fontSize: 12.5, fontWeight: FontWeight.w600),
                 ),
                 const Spacer(),
-                Text(active ? s.t('Kinauzwa') : s.t('Kimesimamishwa'), style: const TextStyle(color: soft, fontSize: 12.5)),
-                Switch(value: active, onChanged: onToggle, activeThumbColor: ink, activeTrackColor: Brand.yellow),
+                Text(active ? s.t('Kinauzwa') : s.t('Kimesimamishwa'), style: TextStyle(color: soft, fontSize: 12.5)),
+                Switch(value: active, onChanged: onToggle, activeThumbColor: ink, activeTrackColor: Brand.accent),
               ],
             ),
           ],
@@ -239,7 +239,7 @@ class _PackageFormState extends State<_PackageForm> {
         child: Text(
           '$value',
           textAlign: TextAlign.center,
-          style: headline.copyWith(fontSize: 22, color: Colors.white),
+          style: headline.copyWith(fontSize: 22, color: Brand.text),
         ),
       ),
       GlassIcon(icon: Icons.add_rounded, size: 40, onTap: () => value < max ? set(value + 1) : null),
@@ -261,7 +261,7 @@ class _PackageFormState extends State<_PackageForm> {
             Expanded(
               child: Text(
                 s.t('Muda'),
-                style: const TextStyle(color: Color(0xFFB4C0DA), fontWeight: FontWeight.w600),
+                style: TextStyle(color: Brand.text2, fontWeight: FontWeight.w600),
               ),
             ),
             _counter(_value, (v) => setState(() => _value = v)),
@@ -276,12 +276,12 @@ class _PackageFormState extends State<_PackageForm> {
         if (_errors['duration_minutes'] != null)
           Padding(
             padding: const EdgeInsets.only(top: 8),
-            child: Text(_errors['duration_minutes']!, style: const TextStyle(color: Color(0xFFFF6B6B))),
+            child: Text(_errors['duration_minutes']!, style: TextStyle(color: Brand.red)),
           ),
         const SizedBox(height: 18),
         Text(
           s.t('Kasi'),
-          style: const TextStyle(color: Color(0xFFB4C0DA), fontWeight: FontWeight.w600),
+          style: TextStyle(color: Brand.text2, fontWeight: FontWeight.w600),
         ),
         const SizedBox(height: 10),
         Wrap(
@@ -298,9 +298,9 @@ class _PackageFormState extends State<_PackageForm> {
                 children: [
                   Text(
                     s.t('Simu kwa vocha moja'),
-                    style: const TextStyle(color: Color(0xFFB4C0DA), fontWeight: FontWeight.w600),
+                    style: TextStyle(color: Brand.text2, fontWeight: FontWeight.w600),
                   ),
-                  Text(s.t('Mfano familia moja'), style: const TextStyle(color: soft, fontSize: 12)),
+                  Text(s.t('Mfano familia moja'), style: TextStyle(color: soft, fontSize: 12)),
                 ],
               ),
             ),
@@ -316,10 +316,10 @@ class _PackageFormState extends State<_PackageForm> {
               Expanded(
                 child: Text(
                   s.t('Kinauzwa sasa'),
-                  style: const TextStyle(fontWeight: FontWeight.w600, color: Colors.white),
+                  style: TextStyle(fontWeight: FontWeight.w600, color: Brand.text),
                 ),
               ),
-              Switch(value: _active, onChanged: (v) => setState(() => _active = v), activeThumbColor: ink, activeTrackColor: Brand.yellow),
+              Switch(value: _active, onChanged: (v) => setState(() => _active = v), activeThumbColor: ink, activeTrackColor: Brand.accent),
             ],
           ),
         ),
