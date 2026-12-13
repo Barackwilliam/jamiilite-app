@@ -3,6 +3,8 @@ package tz.co.jamiitek.jamiilite
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -12,11 +14,17 @@ import android.view.WindowManager
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
+import java.io.ByteArrayOutputStream
 import java.io.File
+import kotlin.math.max
+import kotlin.math.roundToInt
 
 // Sasisho ndani ya app: Dart inapakua APK, hapa tunafungua installer ya Android.
 // FlutterFragmentActivity: local_auth (alama ya kidole) inahitaji FragmentActivity.
 class MainActivity : FlutterFragmentActivity() {
+    // Logo ya biashara: galeria ya simu, kisha picha inapunguzwa hapa (≤ 512px) kabla ya kupakiwa.
+    private var pickResult: MethodChannel.Result? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         createNotificationChannel()
@@ -48,6 +56,29 @@ class MainActivity : FlutterFragmentActivity() {
                 }
                 result.success(null)
             }
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "tz.co.jamiitek.jamiilite/picker")
+            .setMethodCallHandler { call, result ->
+                if (call.method != "pickImage") {
+                    result.notImplemented()
+                    return@setMethodCallHandler
+                }
+                if (pickResult != null) {
+                    result.error("busy", "Uchaguzi mwingine unaendelea", null)
+                    return@setMethodCallHandler
+                }
+                pickResult = result
+                val intent = Intent(Intent.ACTION_GET_CONTENT).apply {
+                    type = "image/*"
+                    addCategory(Intent.CATEGORY_OPENABLE)
+                }
+                try {
+                    @Suppress("DEPRECATION")
+                    startActivityForResult(Intent.createChooser(intent, null), PICK_IMAGE)
+                } catch (e: Exception) {
+                    pickResult = null
+                    result.error("pick", e.message, null)
+                }
+            }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "tz.co.jamiitek.jamiilite/installer")
             .setMethodCallHandler { call, result ->
                 if (call.method != "install") {
@@ -76,5 +107,53 @@ class MainActivity : FlutterFragmentActivity() {
                     result.error("install", e.message, null)
                 }
             }
+    }
+
+    @Deprecated("Inatumika kwa galeria tu; haihitaji package ya ziada.")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        @Suppress("DEPRECATION")
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != PICK_IMAGE) return
+        val result = pickResult ?: return
+        pickResult = null
+        val uri = data?.data
+        if (resultCode != RESULT_OK || uri == null) {
+            result.success(null)
+            return
+        }
+        Thread {
+            try {
+                val bytes = shrink(uri)
+                runOnUiThread { result.success(mapOf("bytes" to bytes, "name" to "logo.png")) }
+            } catch (e: Exception) {
+                runOnUiThread { result.error("read", e.message, null) }
+            }
+        }.start()
+    }
+
+    // Picha kubwa ya kamera (MB 5+) inakuwa PNG ndogo; uwazi (transparency) wa logo unabaki.
+    private fun shrink(uri: Uri): ByteArray {
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
+        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) throw IllegalArgumentException("Si picha")
+        var sample = 1
+        while (bounds.outWidth / (sample * 2) >= MAX_SIDE && bounds.outHeight / (sample * 2) >= MAX_SIDE) sample *= 2
+        val options = BitmapFactory.Options().apply { inSampleSize = sample }
+        val bitmap = contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, options) }
+            ?: throw IllegalArgumentException("Si picha")
+        val scale = MAX_SIDE.toFloat() / max(bitmap.width, bitmap.height)
+        val sized = if (scale < 1f) {
+            Bitmap.createScaledBitmap(bitmap, (bitmap.width * scale).roundToInt().coerceAtLeast(1), (bitmap.height * scale).roundToInt().coerceAtLeast(1), true)
+        } else {
+            bitmap
+        }
+        val out = ByteArrayOutputStream()
+        sized.compress(Bitmap.CompressFormat.PNG, 100, out)
+        return out.toByteArray()
+    }
+
+    companion object {
+        private const val PICK_IMAGE = 4711
+        private const val MAX_SIDE = 512
     }
 }

@@ -12,7 +12,7 @@ class Brand {
   static bool dark = true;
 
   /// Mwonekano wa asili (navy na machungwa); ni giza pia, kwa hiyo `dark` inabaki true.
-  static bool classic = false;
+  static bool classic = true;
 
   static Color _p(int night, int day, [int? navy]) => Color(classic ? (navy ?? night) : (dark ? night : day));
 
@@ -76,7 +76,8 @@ class Brand {
 
 /// Inahifadhi chaguo la mwonekano na kujua kama giza linatumika sasa.
 class LookController extends ChangeNotifier {
-  Look look = Look.system;
+  /// Asili (navy na machungwa) ndiyo ya kuanzia mpaka mmiliki achague nyingine.
+  Look look = Look.classic;
   Brightness _platform = Brightness.dark;
 
   bool get isDark => switch (look) {
@@ -88,7 +89,7 @@ class LookController extends ChangeNotifier {
   Future<void> load() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      look = Look.values.asNameMap()[prefs.getString('look')] ?? Look.system;
+      look = Look.values.asNameMap()[prefs.getString('look')] ?? Look.classic;
     } catch (_) {}
     _apply();
   }

@@ -13,16 +13,17 @@ App ya Flutter kwa wamiliki wa hotspot tu (si wateja). Inaongea na `/api/v1/` ya
 - Build: Codemagic (`codemagic.yaml`), APK iliyosainiwa; Android tu
 
 ## 📁 Muundo
-- `lib/main.dart` — app, shell ya vichupo 5, ukaguzi wa toleo jipya
+- `lib/main.dart` — app, shell ya vichupo 5 (Home, Live, Vocha, Routers, Menu), ukaguzi wa toleo jipya
 - `lib/api.dart` — mteja wa API (`API_BASE` kwa `--dart-define`), makosa `ApiException`
 - `lib/session.dart` — token, mmiliki, lugha (`AppScope`)
 - `lib/strings.dart` — tafsiri: ufunguo ni Kiswahili, `_en` ni Kiingereza
-- `lib/theme.dart` — `Brand` (rangi ni getters), `LookController`/`LookScope` (Simu, Mwanga, Giza, Asili; prefs `look`), `rebuildAll`
-- `lib/format.dart`, `lib/widgets/common.dart`, `lib/widgets/kit.dart` (vipande vya UI: SubPage, AppField, GoldButton, sheets)
+- `lib/theme.dart` — `Brand` (rangi ni getters), `LookController`/`LookScope` (Asili ndiyo ya kuanzia, Giza, Mwanga, Simu; prefs `look`), `rebuildAll`
+- `lib/picker.dart` — kuchagua picha ya logo kupitia channel `tz.co.jamiitek.jamiilite/picker` (Kotlin inaipunguza ≤ 512px PNG)
+- `lib/format.dart`, `lib/widgets/common.dart`, `lib/widgets/kit.dart` (vipande vya UI: SubPage, AppField, GoldButton, sheets, MenuGroup/MenuRow)
 - `lib/live.dart` — LiveFeed: inauliza overview/routers kila sekunde 20 app ikiwa wazi, inatengeneza arifa (mauzo, router hewani/imezimika)
 - `lib/push.dart` — arifa za FCM: kusajili simu (`devices/`), arifa ikiwa wazi (`onForeground`), kugusa arifa (`onOpen` → Mauzo/Salio)
 - `lib/lock.dart` — AppLock: PIN (SHA-256 + salt kwenye secure storage), alama ya kidole, kufunga baada ya sekunde 30 nyuma, FLAG_SECURE; `_LockGate` kwenye `main.dart` inafunika app nzima
-- `lib/screens/` — lock (PinPad, setupPin, verifyOwner), login (karibu + fomu), home (pete ya mauzo), events, vouchers, routers (udhibiti: kata, muda, washa upya, WiFi, kasi, jina, muda wa bure), more (lugha, mwonekano), wallet, packages, sales, notifications
+- `lib/screens/` — lock (PinPad, setupPin, verifyOwner), login (karibu + fomu), home (pete ya mauzo), events, vouchers, routers (udhibiti: kata, muda, washa upya, WiFi, kasi, jina, muda wa bure), more (Menu: wasifu, Biashara, Akaunti, Msaada), settings (mipangilio yote), profile (logo, jina, namba), wallet, packages, sales, notifications
 - `lib/update/` — sasisho ndani ya app: kupakua APK (`installer_io.dart`), channel `tz.co.jamiitek.jamiilite/installer` kwenye `MainActivity.kt`, FileProvider `cache/updates/`
 
 ## ▶️ Commands
@@ -41,22 +42,24 @@ flutter build web --no-web-resources-cdn --dart-define=API_BASE=http://127.0.0.1
 - Kiingereza ni lugha ya msingi ya app (kama website); lugha ya mmiliki kutoka backend inashinda baada ya kuingia.
 - Arifa nje ya app ni FCM (bure); vitambulisho vya Firebase vinaingia kwa `--dart-define` kutoka kundi la env `firebase` la Codemagic (hakuna google-services.json wala Gradle plugin). Bila hivyo push inazimwa kimya.
 - Channel ya Android `jamiilite_events` (umuhimu wa juu) inaundwa kwenye `MainActivity.kt`; icon ya arifa ni `drawable/ic_notification.xml`.
-- Kufuli ni ya hiari (More › Usalama, au ombi la mara moja baada ya kuingia); majaribio 5 mabaya ya PIN = kutoka na kuingia kwa password, kwa sababu PIN ya tarakimu 4 isibahatishwe.
+- Kufuli ni ya hiari (Mipangilio › Usalama, au ombi la mara moja baada ya kuingia); majaribio 5 mabaya ya PIN = kutoka na kuingia kwa password, kwa sababu PIN ya tarakimu 4 isibahatishwe.
 - FLAG_SECURE inawaka tu kufuli ikiwa imewashwa, kwa sababu wamiliki wengine wanahitaji screenshots (mfano kutuma msaada).
 - `MainActivity` ni `FlutterFragmentActivity` na theme ni AppCompat, kwa sababu local_auth inavihitaji.
 - Build ya majaribio: anzisha build kwa API na `PUBLISH=false`; APK haipakiwi website.
 - Toleo jipya likipakiwa, Codemagic inaita `app/announce/`: simu zote zinapata arifa (`kind=update`), na kuigusa kunafungua karatasi ya kusasisha.
 - Rangi ni getters za `Brand` zinazofuata mwonekano, na `rebuildAll` inajenga upya hata vipande vya const, kwa sababu kubadili mwonekano kusifunge kurasa zilizo wazi.
-- Mwonekano wa "Asili" (navy na machungwa ya toleo la kwanza) umebaki kama chaguo, kwa sababu wamiliki wengine wanaupenda.
+- Mwonekano wa "Asili" (navy na machungwa ya toleo la kwanza) ndio wa kuanzia, kwa sababu ndio sura ya chapa; Giza, Mwanga na Simu ni machaguo.
+- Mipangilio yote iko ukurasa mmoja (Menu › ⚙ au Menu › Akaunti › Mipangilio), na Menu imepangwa kwa makundi (Biashara, Akaunti, Msaada), kwa sababu wamiliki walipotea kwenye orodha moja ndefu.
+- Kuchagua logo ni Kotlin ndogo (ACTION_GET_CONTENT + kupunguza picha) badala ya package mpya, kwa sababu ya ukubwa wa APK na sheria ya kutoongeza dependencies bila sababu.
 - Udhibiti wa router unatuma amri kwenye foleni ya backend (inatekelezwa kwenye check-in ~sekunde 10); skrini inauliza tena kila sekunde 8.
 - `min_version` ikiwa juu ya toleo lililosakinishwa, sasisho ni la lazima (karatasi haifungiki).
 
 ## ✅ Hali
-- Muundo mpya (Mwanga, Giza, Asili, au kufuata simu), udhibiti wa router, live updates, kituo cha arifa, push (FCM) na kufuli ya PIN/kidole; analyze na test zinapita. Toleo 1.3.0 (1.1.0 iko hewani).
+- Muundo mpya (Asili, Giza, Mwanga, Simu), Menu kwa makundi, Mipangilio, Wasifu wenye logo, udhibiti wa router, live updates, arifa (FCM) na kufuli ya PIN/kidole; analyze na test zinapita. Toleo 1.4.0 (1.3.0 iko hewani).
 - Hapa hakuna Android SDK; Codemagic ndiyo inathibitisha Kotlin/Gradle.
 
 ## 🎯 Hatua zinazofuata
-1. Merge PR ya backend (udhibiti wa router + migration) kwanza, kisha jaribu APK 1.3.0 kwenye simu halisi na MikroTik halisi (kata, muda, WiFi, kasi, jina, washa upya)
+1. Merge PR ya backend (`PATCH me/`) kwanza, kisha jaribu APK 1.4.0: logo kutoka galeria, namba mpya (password), udhibiti wa router kwenye MikroTik halisi
 2. Thibitisha kufuli, kidole na arifa kwenye simu, kisha toa toleo kwa wote
 3. Ulinzi zaidi: ukaguzi wa root/debugger, `network_security_config`
 4. Cache ya offline (muhtasari na mauzo bila mtandao)
