@@ -295,6 +295,13 @@ class _HomeShellState extends State<HomeShell> {
         _ => null,
       };
       if (_showcase && page != null) Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
+      if (_showcase && showcaseScreen == 'update') {
+        final s = AppScope.of(context);
+        final notes = s.lang == 'sw'
+            ? ['Menu mpya iliyopangwa kwa makundi', 'Mipangilio yote mahali pamoja', 'Weka logo ya biashara yako, wateja wanaiona wanapolipa']
+            : ['A new menu, neatly grouped', 'All settings in one place', 'Add your business logo, customers see it when they pay'];
+        showUpdateSheet(context, s, Release('1.4.1', 12, '', '', 33752995, notes: notes));
+      }
     });
     if (showcaseScreen == 'error') {
       Future.delayed(const Duration(milliseconds: 1500), () {

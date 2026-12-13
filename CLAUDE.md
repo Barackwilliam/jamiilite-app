@@ -52,14 +52,16 @@ flutter build web --no-web-resources-cdn --dart-define=API_BASE=http://127.0.0.1
 - Mipangilio yote iko ukurasa mmoja (Menu › ⚙ au Menu › Akaunti › Mipangilio), na Menu imepangwa kwa makundi (Biashara, Akaunti, Msaada), kwa sababu wamiliki walipotea kwenye orodha moja ndefu.
 - Kuchagua logo ni Kotlin ndogo (ACTION_GET_CONTENT + kupunguza picha) badala ya package mpya, kwa sababu ya ukubwa wa APK na sheria ya kutoongeza dependencies bila sababu.
 - Udhibiti wa router unatuma amri kwenye foleni ya backend (inatekelezwa kwenye check-in ~sekunde 10); skrini inauliza tena kila sekunde 8.
+- Kila toleo: sasisha `release_notes.json` (version sawa na pubspec, en + sw, mistari ≤ 6). Codemagic inaziweka kwenye `latest.json` tu kama version inalingana; karatasi ya sasisho (roketi, "Nini kipya") inazionyesha, kwa sababu karatasi ni ya app ya zamani na maandishi lazima yatoke server.
 - `min_version` ikiwa juu ya toleo lililosakinishwa, sasisho ni la lazima (karatasi haifungiki).
 
 ## ✅ Hali
-- Muundo mpya (Asili, Giza, Mwanga, Simu), Menu kwa makundi, Mipangilio, Wasifu wenye logo, udhibiti wa router, live updates, arifa (FCM) na kufuli ya PIN/kidole; analyze na test zinapita. Toleo 1.4.0 (1.3.0 iko hewani).
+- Muundo mpya (Asili, Giza, Mwanga, Simu), Menu kwa makundi, Mipangilio, Wasifu wenye logo, udhibiti wa router, live updates, arifa (FCM) na kufuli ya PIN/kidole; analyze na test zinapita. Karatasi ya sasisho yenye "Nini kipya". Toleo 1.4.1 (1.4.0 iko hewani).
 - Hapa hakuna Android SDK; Codemagic ndiyo inathibitisha Kotlin/Gradle.
 
 ## 🎯 Hatua zinazofuata
-1. Merge PR ya backend (`PATCH me/`) kwanza, kisha jaribu APK 1.4.0: logo kutoka galeria, namba mpya (password), udhibiti wa router kwenye MikroTik halisi
-2. Thibitisha kufuli, kidole na arifa kwenye simu, kisha toa toleo kwa wote
-3. Ulinzi zaidi: ukaguzi wa root/debugger, `network_security_config`
-4. Cache ya offline (muhtasari na mauzo bila mtandao)
+1. Jaribu 1.4.0 kwenye simu: logo kutoka galeria, namba mpya (password), udhibiti wa router kwenye MikroTik halisi
+2. Merge PR za "Nini kipya" (backend kwanza) na toa 1.4.1; karatasi mpya inaonekana kuanzia sasisho linalofuata baada ya 1.4.1
+3. Thibitisha kufuli, kidole na arifa kwenye simu, kisha toa toleo kwa wote
+4. Ulinzi zaidi: ukaguzi wa root/debugger, `network_security_config`
+5. Cache ya offline (muhtasari na mauzo bila mtandao)
