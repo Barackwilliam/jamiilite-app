@@ -5,6 +5,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'live.dart';
 import 'lock.dart';
 import 'push.dart';
+import 'screens/profile.dart';
+import 'screens/settings.dart';
 import 'screens/events.dart';
 import 'screens/notifications.dart' show NotificationsScreen;
 import 'screens/packages.dart';
@@ -284,6 +286,8 @@ class _HomeShellState extends State<HomeShell> {
       // Picha za skrini tu (SHOWCASE): fungua ukurasa wa ndani moja kwa moja.
       final page = switch (showcaseScreen) {
         'wallet' => const WalletScreen(),
+        'settings' => const SettingsScreen(),
+        'profile' => const ProfileScreen(),
         'packages' => const PackagesScreen(),
         'sales' => const SalesScreen(),
         'notifications' => const NotificationsScreen(),
@@ -368,7 +372,7 @@ class _HomeShellState extends State<HomeShell> {
       (Icons.bolt_outlined, Icons.bolt_rounded, s.t('Matukio')),
       (Icons.confirmation_number_outlined, Icons.confirmation_number_rounded, s.t('Vocha')),
       (Icons.router_outlined, Icons.router_rounded, s.t('Routers')),
-      (Icons.grid_view_outlined, Icons.grid_view_rounded, s.t('Zaidi')),
+      (Icons.menu_rounded, Icons.menu_open_rounded, s.t('Menu')),
     ];
     return Scaffold(
       extendBody: true,

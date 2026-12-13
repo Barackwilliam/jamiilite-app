@@ -46,6 +46,15 @@ class Api {
 
   Future<Map<String, dynamic>> patch(String path, Map<String, dynamic> body) => _send(() => _http.patch(_uri(path), headers: _headers, body: jsonEncode(body)));
 
+  /// PATCH ya multipart (mfano logo): sehemu za maandishi pamoja na faili moja (hiari).
+  Future<Map<String, dynamic>> upload(String path, Map<String, String> fields, {String? field, List<int>? bytes, String filename = 'file'}) => _send(() async {
+    final req = http.MultipartRequest('PATCH', _uri(path))
+      ..headers.addAll({'Accept': 'application/json', 'Accept-Language': lang, if (token != null) 'Authorization': 'Token $token'})
+      ..fields.addAll(fields);
+    if (field != null && bytes != null) req.files.add(http.MultipartFile.fromBytes(field, bytes, filename: filename));
+    return http.Response.fromStream(await _http.send(req));
+  });
+
   /// PDF ya vocha (bytes), kwa token.
   Future<List<int>> download(String url) async {
     try {

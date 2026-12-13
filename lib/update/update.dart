@@ -39,9 +39,10 @@ DateTime? _lastCheck;
 bool _showing = false;
 
 /// Inaangalia toleo jipya (si zaidi ya mara moja kila saa 6) na kuonyesha karatasi ya kusasisha.
-Future<void> checkForUpdate(BuildContext context, Session s, {bool force = false}) async {
+/// Inarudisha true karatasi ikionyeshwa, false kama hakuna toleo jipya, null kosa la mtandao.
+Future<bool?> checkForUpdate(BuildContext context, Session s, {bool force = false}) async {
   final now = DateTime.now();
-  if (_showing || (!force && _lastCheck != null && now.difference(_lastCheck!) < const Duration(hours: 6))) return;
+  if (_showing || (!force && _lastCheck != null && now.difference(_lastCheck!) < const Duration(hours: 6))) return false;
   _lastCheck = now;
   try {
     final info = await PackageInfo.fromPlatform();
@@ -54,9 +55,9 @@ Future<void> checkForUpdate(BuildContext context, Session s, {bool force = false
       (data['size_bytes'] as num?)?.toInt() ?? 0,
     );
     final build = int.tryParse(info.buildNumber) ?? 0;
-    if (release.version.isEmpty || release.apkUrl.isEmpty || !isNewer(release, info.version, build)) return;
+    if (release.version.isEmpty || release.apkUrl.isEmpty || !isNewer(release, info.version, build)) return false;
     final required = release.minVersion.isNotEmpty && compareVersions(info.version, release.minVersion) < 0;
-    if (!context.mounted) return;
+    if (!context.mounted) return false;
     _showing = true;
     await showModalBottomSheet<void>(
       context: context,
@@ -69,8 +70,10 @@ Future<void> checkForUpdate(BuildContext context, Session s, {bool force = false
         child: UpdateSheet(s: s, release: release, required: required),
       ),
     );
+    return true;
   } catch (_) {
     // Bila mtandao au seva imelala: tutajaribu tena baadaye.
+    return null;
   } finally {
     _showing = false;
   }

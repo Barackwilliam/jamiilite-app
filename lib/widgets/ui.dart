@@ -583,29 +583,49 @@ class _RingPainter extends CustomPainter {
 }
 
 /// Picha ya mmiliki: herufi ya kwanza ya biashara ndani ya duara.
+/// Picha ya biashara: logo ya mmiliki ikiwepo, la sivyo herufi ya kwanza ya jina.
 class Avatar extends StatelessWidget {
-  const Avatar({super.key, required this.name, this.size = 46});
+  const Avatar({super.key, required this.name, this.logo, this.size = 46, this.filled = false});
 
   final String name;
+  final String? logo;
   final double size;
+
+  /// Herufi juu ya rangi ya kitufe kikuu (kwa wasifu); vinginevyo juu ya kadi.
+  final bool filled;
 
   @override
   Widget build(BuildContext context) {
     final letter = name.trim().isEmpty ? 'J' : name.trim()[0].toUpperCase();
+    final initial = Text(
+      letter,
+      style: headline.copyWith(fontSize: size * .42, color: filled ? Brand.onPill : Brand.text),
+    );
+    final url = logo ?? '';
     return Container(
       width: size,
       height: size,
       alignment: Alignment.center,
+      clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: Brand.card,
+        color: url.isNotEmpty ? Colors.white : (filled ? Brand.pill : Brand.card),
         border: Border.all(color: Brand.line),
         boxShadow: Brand.shadow,
       ),
-      child: Text(
-        letter,
-        style: headline.copyWith(fontSize: size * .4, color: Brand.text),
-      ),
+      child: url.isEmpty
+          ? initial
+          : Padding(
+              padding: EdgeInsets.all(size * .08),
+              child: Image.network(
+                url,
+                fit: BoxFit.contain,
+                errorBuilder: (_, _, _) => DecoratedBox(
+                  decoration: BoxDecoration(shape: BoxShape.circle, color: filled ? Brand.pill : Brand.card),
+                  child: Center(child: initial),
+                ),
+              ),
+            ),
     );
   }
 }

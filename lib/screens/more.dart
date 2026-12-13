@@ -5,18 +5,21 @@ import 'package:url_launcher/url_launcher.dart';
 import '../api.dart';
 import '../format.dart';
 import '../live.dart';
-import '../lock.dart';
 import '../session.dart';
 import '../theme.dart';
 import '../widgets/kit.dart';
 import '../widgets/ui.dart';
-import 'lock.dart' show setupPin, verifyOwner;
 import 'notifications.dart';
 import 'packages.dart';
+import 'profile.dart';
 import 'sales.dart';
+import 'settings.dart';
 import 'wallet.dart';
 
-/// Zaidi: akaunti, salio, vifurushi, mauzo, arifa, lugha, msaada na kutoka.
+/// Fungua ukurasa wa tovuti nje ya app (usajili, mwongozo, WhatsApp).
+Future<void> openWeb(String url) => launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+
+/// Menu: wasifu juu, kisha makundi: Biashara, Akaunti (pamoja na Mipangilio), Msaada.
 class MoreScreen extends StatelessWidget {
   const MoreScreen({super.key});
 
@@ -27,73 +30,21 @@ class MoreScreen extends StatelessWidget {
     final owner = s.owner ?? {};
     final sub = (owner['subscription'] as Map?) ?? {};
     final expired = sub['state'] == 'expired';
-    final name = '${owner['business_name'] ?? ''}';
+    final unread = live?.unread ?? 0;
     void open(Widget screen) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));
-    Future<void> web(String url) => launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(18, 14, 18, 120),
       children: [
-        TabHeader(title: s.t('Zaidi'), subtitle: s.t('Akaunti na mipangilio')),
-        // Wasifu
-        Glass(
-          glow: Brand.accent,
-          padding: const EdgeInsets.all(18),
-          child: Column(
-            children: [
-              Row(
-                children: [
-                  Container(
-                    width: 60,
-                    height: 60,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(shape: BoxShape.circle, color: Brand.pill),
-                    child: Text(name.isEmpty ? '?' : name.characters.first.toUpperCase(), style: headline.copyWith(fontSize: 26, color: ink)),
-                  ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          name,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: headline.copyWith(fontSize: 19, color: Brand.text),
-                        ),
-                        const SizedBox(height: 3),
-                        Text(phoneDisplay(owner['phone'] as String?), style: TextStyle(color: soft, fontSize: 13.5)),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16),
-              GestureDetector(
-                onTap: () => web('$apiBase/dashboard/usajili/'),
-                child: Container(
-                  padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
-                  decoration: BoxDecoration(color: Brand.well, borderRadius: BorderRadius.circular(16)),
-                  child: Row(
-                    children: [
-                      Icon(Icons.workspace_premium_rounded, color: expired ? Brand.red : Brand.gold, size: 20),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Text(
-                          expired ? s.t('Usajili umeisha · lipia uendelee kuuza') : '${s.t('Usajili hai')} · ${sub['days_left'] ?? ''} ${s.t('siku zimebaki')}',
-                          style: TextStyle(color: expired ? Brand.red : Brand.text, fontWeight: FontWeight.w600, fontSize: 13.5),
-                        ),
-                      ),
-                      Icon(Icons.chevron_right_rounded, color: soft),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
+        TabHeader(
+          title: s.t('Menu'),
+          subtitle: s.t('Biashara, akaunti na msaada'),
+          trailing: GlassIcon(icon: Icons.settings_rounded, onTap: () => open(const SettingsScreen())),
         ),
-        const SizedBox(height: 14),
-        // Njia za haraka
+        _ProfileCard(owner: owner, onTap: () => open(const ProfileScreen())),
+        const SizedBox(height: 12),
+        _SubscriptionStrip(expired: expired, daysLeft: sub['days_left']),
+        Label(s.t('Biashara yako')),
         GridView.count(
           padding: EdgeInsets.zero,
           crossAxisCount: 2,
@@ -128,108 +79,150 @@ class MoreScreen extends StatelessWidget {
               icon: Icons.notifications_rounded,
               color: Brand.violet,
               title: s.t('Arifa'),
-              sub: (live?.unread ?? 0) > 0 ? '${live!.unread} ${s.t('mpya')}' : s.t('Zote zimesomwa'),
-              badge: live?.unread ?? 0,
+              sub: unread > 0 ? '$unread ${s.t('mpya')}' : s.t('Zote zimesomwa'),
+              badge: unread,
               onTap: () => open(const NotificationsScreen()),
             ),
           ],
         ),
-        Label(s.t('Mipangilio')),
-        Glass(
-          padding: const EdgeInsets.symmetric(vertical: 6),
-          child: Column(
-            children: [
-              _Row(
-                icon: Icons.translate_rounded,
-                color: Brand.cyan,
-                title: s.t('Lugha'),
-                trailing: SizedBox(
-                  width: 132,
-                  child: Segmented(items: const ['EN', 'SW'], index: s.lang == 'sw' ? 1 : 0, onChanged: (i) => s.setLang(i == 1 ? 'sw' : 'en')),
-                ),
-              ),
-              Divider(height: 1, indent: 70, color: Brand.line),
-              _Row(
-                icon: Brand.classic ? Icons.palette_rounded : (Brand.dark ? Icons.dark_mode_rounded : Icons.light_mode_rounded),
-                color: Brand.violet,
-                title: s.t('Mwonekano'),
-                subtitle: switch (LookScope.of(context).look) {
-                  Look.system => s.t('Kama simu yako'),
-                  Look.light => s.t('Mwanga'),
-                  Look.dark => s.t('Giza'),
-                  Look.classic => s.t('Asili (navy)'),
-                },
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-                child: Segmented(
-                  items: [s.t('Simu'), s.t('Mwanga'), s.t('Giza'), s.t('Asili')],
-                  index: LookScope.of(context).look.index,
-                  onChanged: (i) => LookScope.of(context).set(Look.values[i]),
-                ),
-              ),
-            ],
-          ),
+        Label(s.t('Akaunti')),
+        MenuGroup(
+          children: [
+            MenuRow(
+              icon: Icons.storefront_rounded,
+              color: Brand.accent,
+              title: s.t('Wasifu wa biashara'),
+              subtitle: s.t('Logo, jina na namba ya kupokea pesa'),
+              onTap: () => open(const ProfileScreen()),
+            ),
+            MenuRow(
+              icon: Icons.workspace_premium_rounded,
+              color: expired ? Brand.red : Brand.gold,
+              title: s.t('Usajili'),
+              subtitle: expired ? s.t('Umeisha · lipia uendelee kuuza') : '${sub['days_left'] ?? ''} ${s.t('siku zimebaki')}',
+              onTap: () => openWeb('$apiBase/dashboard/usajili/'),
+            ),
+            MenuRow(
+              icon: Icons.settings_rounded,
+              color: Brand.violet,
+              title: s.t('Mipangilio'),
+              subtitle: s.t('Mwonekano, lugha, usalama na sasisho'),
+              onTap: () => open(const SettingsScreen()),
+            ),
+          ],
         ),
-        Label(s.t('Usalama')),
-        const _SecurityCard(),
         Label(s.t('Msaada')),
-        Glass(
-          padding: const EdgeInsets.symmetric(vertical: 6),
-          child: Column(
-            children: [
-              _Row(
-                icon: Icons.menu_book_rounded,
-                color: Brand.accent,
-                title: s.t('Mwongozo wa kuunganisha'),
-                subtitle: 'PDF',
-                onTap: () => web('${owner['guide_pdf_url'] ?? '$apiBase/mwongozo/'}'),
+        MenuGroup(
+          children: [
+            MenuRow(
+              icon: Icons.menu_book_rounded,
+              color: Brand.accent,
+              title: s.t('Mwongozo wa kuunganisha'),
+              subtitle: 'PDF',
+              onTap: () => openWeb('${owner['guide_pdf_url'] ?? '$apiBase/mwongozo/'}'),
+            ),
+            if ('${owner['whatsapp_number'] ?? ''}'.isNotEmpty)
+              MenuRow(
+                icon: Icons.chat_rounded,
+                color: Brand.green,
+                title: s.t('Msaada kwa WhatsApp'),
+                subtitle: s.t('Tunajibu haraka'),
+                onTap: () => openWeb('https://wa.me/${owner['whatsapp_number']}'),
               ),
-              if ('${owner['whatsapp_number'] ?? ''}'.isNotEmpty)
-                _Row(
-                  icon: Icons.chat_rounded,
-                  color: Brand.green,
-                  title: s.t('Msaada kwa WhatsApp'),
-                  subtitle: s.t('Tunajibu haraka'),
-                  onTap: () => web('https://wa.me/${owner['whatsapp_number']}'),
-                ),
-              _Row(icon: Icons.public_rounded, color: Brand.cyan, title: s.t('Fungua dashboard ya website'), onTap: () => web('$apiBase/dashboard/')),
-            ],
-          ),
+            MenuRow(icon: Icons.public_rounded, color: Brand.cyan, title: s.t('Fungua dashboard ya website'), onTap: () => openWeb('$apiBase/dashboard/')),
+          ],
         ),
         const SizedBox(height: 18),
-        GhostButton(
-          label: s.t('Toka kwenye akaunti'),
-          icon: Icons.logout_rounded,
-          color: Brand.red,
-          onTap: () async {
-            final ok = await confirmSheet(
-              context,
-              title: s.t('Toka kwenye akaunti?'),
-              message: s.t('Utahitaji kuingia tena kwa namba na password.'),
-              confirm: s.t('Ndiyo, toka'),
-              cancel: s.t('Hapana, baki'),
-              icon: Icons.logout_rounded,
-              danger: true,
-            );
-            if (ok) await s.signOut();
-          },
-        ),
+        SignOutButton(s: s),
         const SizedBox(height: 28),
-        FutureBuilder<PackageInfo>(
-          future: PackageInfo.fromPlatform(),
-          builder: (_, snap) => Column(
+        const AppVersion(),
+      ],
+    );
+  }
+}
+
+/// Kadi ya wasifu: logo, jina na namba. Kuigusa kunafungua Wasifu.
+class _ProfileCard extends StatelessWidget {
+  const _ProfileCard({required this.owner, required this.onTap});
+
+  final Map owner;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppScope.of(context);
+    final name = '${owner['business_name'] ?? ''}';
+    return Glass(
+      glow: Brand.accent,
+      onTap: onTap,
+      padding: const EdgeInsets.all(18),
+      child: Row(
+        children: [
+          Avatar(name: name, logo: owner['logo_url'] as String?, size: 64, filled: true),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: headline.copyWith(fontSize: 19, color: Brand.text),
+                ),
+                const SizedBox(height: 3),
+                Text(phoneDisplay(owner['phone'] as String?), style: TextStyle(color: soft, fontSize: 13.5)),
+                const SizedBox(height: 8),
+                Text(
+                  s.t('Hariri wasifu'),
+                  style: TextStyle(color: Brand.accent, fontWeight: FontWeight.w700, fontSize: 13),
+                ),
+              ],
+            ),
+          ),
+          Icon(Icons.chevron_right_rounded, color: soft),
+        ],
+      ),
+    );
+  }
+}
+
+class _SubscriptionStrip extends StatelessWidget {
+  const _SubscriptionStrip({required this.expired, required this.daysLeft});
+
+  final bool expired;
+  final Object? daysLeft;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppScope.of(context);
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(18),
+        onTap: () => openWeb('$apiBase/dashboard/usajili/'),
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
+          decoration: BoxDecoration(
+            color: (expired ? Brand.red : Brand.gold).withValues(alpha: .1),
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: (expired ? Brand.red : Brand.gold).withValues(alpha: .3)),
+          ),
+          child: Row(
             children: [
-              const BrandLogo(size: 44, glow: false),
-              const SizedBox(height: 8),
-              Text(
-                'JamiiLite 5G${snap.hasData ? ' · ${snap.data!.version}' : ''}',
-                style: TextStyle(color: Brand.muted, fontSize: 12.5, fontWeight: FontWeight.w600),
+              Icon(Icons.workspace_premium_rounded, color: expired ? Brand.red : Brand.gold, size: 20),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  expired ? s.t('Usajili umeisha · lipia uendelee kuuza') : '${s.t('Usajili hai')} · ${daysLeft ?? ''} ${s.t('siku zimebaki')}',
+                  style: TextStyle(color: expired ? Brand.red : Brand.text, fontWeight: FontWeight.w600, fontSize: 13.5),
+                ),
               ),
+              Icon(Icons.chevron_right_rounded, color: soft),
             ],
           ),
         ),
-      ],
+      ),
     );
   }
 }
@@ -283,95 +276,52 @@ class _Tile extends StatelessWidget {
   }
 }
 
-class _Row extends StatelessWidget {
-  const _Row({required this.icon, required this.color, required this.title, this.subtitle, this.trailing, this.onTap});
+/// Kutoka kwenye akaunti (kwa uthibitisho).
+class SignOutButton extends StatelessWidget {
+  const SignOutButton({super.key, required this.s});
 
-  final IconData icon;
-  final Color color;
-  final String title;
-  final String? subtitle;
-  final Widget? trailing;
-  final VoidCallback? onTap;
+  final Session s;
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
-        child: Row(
-          children: [
-            IconTile(icon: icon, color: color, size: 40),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: TextStyle(fontWeight: FontWeight.w600, fontSize: 15, color: Brand.text),
-                  ),
-                  if (subtitle != null) Text(subtitle!, style: TextStyle(color: soft, fontSize: 12.5)),
-                ],
-              ),
-            ),
-            trailing ?? (onTap != null ? Icon(Icons.chevron_right_rounded, color: soft) : const SizedBox()),
-          ],
-        ),
-      ),
+    return GhostButton(
+      label: s.t('Toka kwenye akaunti'),
+      icon: Icons.logout_rounded,
+      color: Brand.red,
+      onTap: () async {
+        final ok = await confirmSheet(
+          context,
+          title: s.t('Toka kwenye akaunti?'),
+          message: s.t('Utahitaji kuingia tena kwa namba na password.'),
+          confirm: s.t('Ndiyo, toka'),
+          cancel: s.t('Hapana, baki'),
+          icon: Icons.logout_rounded,
+          danger: true,
+        );
+        if (!ok) return;
+        await s.signOut();
+        if (context.mounted) Navigator.of(context).popUntil((r) => r.isFirst);
+      },
     );
   }
 }
 
-/// Kufuli ya app: kuwasha/kuzima (kwa uthibitisho), alama ya kidole na kubadilisha PIN.
-class _SecurityCard extends StatelessWidget {
-  const _SecurityCard();
+/// Logo na toleo la app chini ya ukurasa.
+class AppVersion extends StatelessWidget {
+  const AppVersion({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final s = AppScope.of(context);
-    final lock = LockScope.of(context);
-
-    Future<void> toggle(bool on) async {
-      if (on) {
-        await setupPin(context, lock);
-        return;
-      }
-      if (!await verifyOwner(context, lock)) return;
-      await lock.clear();
-      if (context.mounted) showNotice(context, NoticeKind.info, s.t('Kufuli imezimwa'));
-    }
-
-    Future<void> toggleBio(bool on) async {
-      if (on && !await lock.authenticate(s.t('Thibitisha alama ya kidole'))) return;
-      await lock.setBiometric(on);
-    }
-
-    Future<void> changePin() async {
-      if (!await verifyOwner(context, lock)) return;
-      if (context.mounted) await setupPin(context, lock);
-    }
-
-    return Glass(
-      padding: const EdgeInsets.symmetric(vertical: 6),
-      child: Column(
+    return FutureBuilder<PackageInfo>(
+      future: PackageInfo.fromPlatform(),
+      builder: (_, snap) => Column(
         children: [
-          _Row(
-            icon: lock.enabled ? Icons.lock_rounded : Icons.lock_open_rounded,
-            color: lock.enabled ? Brand.green : Brand.accent,
-            title: s.t('Kufuli ya app'),
-            subtitle: lock.enabled ? s.t('Imewashwa · inafunga baada ya sekunde 30 nyuma') : s.t('Imezimwa · mtu yeyote anaweza kufungua'),
-            trailing: Switch(value: lock.enabled, onChanged: toggle, activeThumbColor: ink, activeTrackColor: Brand.accent),
+          const BrandLogo(size: 44, glow: false),
+          const SizedBox(height: 8),
+          Text(
+            'JamiiLite 5G${snap.hasData ? ' · ${snap.data!.version}' : ''}',
+            style: TextStyle(color: Brand.muted, fontSize: 12.5, fontWeight: FontWeight.w600),
           ),
-          if (lock.enabled && lock.biometricAvailable)
-            _Row(
-              icon: Icons.fingerprint_rounded,
-              color: Brand.cyan,
-              title: s.t('Alama ya kidole'),
-              subtitle: s.t('Fungua kwa kidole au uso'),
-              trailing: Switch(value: lock.biometric, onChanged: toggleBio, activeThumbColor: ink, activeTrackColor: Brand.accent),
-            ),
-          if (lock.enabled) _Row(icon: Icons.dialpad_rounded, color: Brand.violet, title: s.t('Badilisha PIN'), onTap: changePin),
         ],
       ),
     );

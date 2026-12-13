@@ -52,6 +52,12 @@ class Session extends ChangeNotifier {
     }
   }
 
+  /// Wasifu mpya kutoka backend (baada ya kuhifadhi).
+  void updateOwner(Map<String, dynamic> data) {
+    owner = data;
+    notifyListeners();
+  }
+
   Future<void> signOut({bool remote = true}) async {
     final device = Push.instance.token;
     if (remote) {
@@ -66,12 +72,18 @@ class Session extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> setLang(String value) async {
+  /// [remote]: hifadhi pia kwenye akaunti (dashboard na arifa zitumie lugha hiyo hiyo).
+  Future<void> setLang(String value, {bool remote = false}) async {
     lang = value;
     _syncMessages();
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('lang', value);
     notifyListeners();
+    if (remote && signedIn && owner?['language'] != value) {
+      try {
+        updateOwner(await api.patch('me/', {'language': value}));
+      } catch (_) {}
+    }
   }
 
   void _syncMessages() {

@@ -9,6 +9,7 @@ import '../widgets/ui.dart';
 import 'events.dart';
 import 'notifications.dart';
 import 'packages.dart';
+import 'profile.dart';
 import 'routers.dart';
 import 'sales.dart';
 import 'wallet.dart';
@@ -75,7 +76,10 @@ class HomeScreen extends StatelessWidget {
             // Kichwa
             Row(
               children: [
-                Avatar(name: name),
+                GestureDetector(
+                  onTap: () => push(const ProfileScreen()),
+                  child: Avatar(name: name, logo: owner['logo_url'] as String?),
+                ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(

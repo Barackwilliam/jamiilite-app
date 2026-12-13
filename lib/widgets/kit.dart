@@ -744,3 +744,82 @@ class ThinProgress extends StatelessWidget {
     );
   }
 }
+
+/// Kundi la mistari ya menu ndani ya kadi moja (mipangilio, akaunti, msaada).
+class MenuGroup extends StatelessWidget {
+  const MenuGroup({super.key, required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    return Glass(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Column(
+        children: [
+          for (var i = 0; i < children.length; i++) ...[if (i > 0) Divider(height: 1, indent: 70, endIndent: 16, color: Brand.line), children[i]],
+        ],
+      ),
+    );
+  }
+}
+
+/// Mstari mmoja wa menu: ikoni, kichwa, maelezo mafupi na mshale (au kitu cha upande wa kulia).
+class MenuRow extends StatelessWidget {
+  const MenuRow({super.key, required this.icon, required this.color, required this.title, this.subtitle, this.trailing, this.onTap, this.badge = 0});
+
+  final IconData icon;
+  final Color color;
+  final String title;
+  final String? subtitle;
+  final Widget? trailing;
+  final VoidCallback? onTap;
+  final int badge;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        child: Row(
+          children: [
+            IconTile(icon: icon, color: color, size: 40),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: TextStyle(fontWeight: FontWeight.w600, fontSize: 15, color: Brand.text),
+                  ),
+                  if (subtitle != null) ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      subtitle!,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(color: soft, fontSize: 12.5, height: 1.3),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            if (badge > 0)
+              Container(
+                margin: const EdgeInsets.only(left: 8, right: 4),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(color: Brand.red, borderRadius: BorderRadius.circular(99)),
+                child: Text(
+                  '$badge',
+                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 12),
+                ),
+              ),
+            trailing ?? (onTap != null ? Icon(Icons.chevron_right_rounded, color: soft) : const SizedBox()),
+          ],
+        ),
+      ),
+    );
+  }
+}
