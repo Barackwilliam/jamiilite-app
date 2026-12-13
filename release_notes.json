@@ -1,6 +1,7 @@
 {
   "version": "1.4.1",
   "sw": [
+    "Live: ona ramani ya mtandao wako na kila mteja anayeingia au kulipa, papo hapo",
     "Menu mpya iliyopangwa kwa makundi",
     "Mipangilio yote mahali pamoja",
     "Weka logo ya biashara yako, wateja wanaiona wanapolipa",
@@ -8,6 +9,7 @@
     "Ujumbe mpya wa sasisho unaoonyesha kilichobadilika"
   ],
   "en": [
+    "Live: watch your network map and every customer who logs in or pays, as it happens",
     "A new menu, neatly grouped",
     "All settings in one place",
     "Add your business logo, customers see it when they pay",
