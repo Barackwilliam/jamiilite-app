@@ -70,11 +70,22 @@ workflows:
           S3="aws s3 --endpoint-url https://$SUPABASE_PROJECT_REF.supabase.co/storage/v1/s3 --region $SUPABASE_S3_REGION"
           # APK kwanza, latest.json mwisho: app isielekezwe kwenye faili ambalo halipo.
           $S3 cp "$APK" "s3://$SUPABASE_STORAGE_BUCKET/$KEY" --content-type application/vnd.android.package-archive
-          cat > latest.json <<JSON
-          {"version": "$VERSION", "build": $BUILD_NUMBER, "apk_path": "$KEY",
-           "size_bytes": $(wc -c < "$APK" | tr -d " "), "min_version": "${APP_MIN_VERSION:-}",
-           "released_at": "$(date -u +%Y-%m-%dT%H:%M:%SZ)"}
-          JSON
+          # latest.json pamoja na "Nini kipya" (release_notes.json), ikiwa ni ya toleo hili hili tu.
+          python3 - "$VERSION" "$BUILD_NUMBER" "$KEY" "$(wc -c < "$APK" | tr -d " ")" "${APP_MIN_VERSION:-}" <<'PY'
+          import datetime, json, sys
+          version, build, key, size, min_version = sys.argv[1:]
+          try:
+              raw = json.load(open("release_notes.json", encoding="utf-8"))
+          except (OSError, ValueError):
+              raw = {}
+          notes = {k: v for k, v in raw.items() if k in ("en", "sw")} if raw.get("version") == version else {}
+          if not notes:
+              print("ONYO: release_notes.json si ya toleo", version, "- karatasi ya sasisho haitaonyesha 'Nini kipya'")
+          manifest = {"version": version, "build": int(build), "apk_path": key, "size_bytes": int(size),
+                      "min_version": min_version, "notes": notes,
+                      "released_at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}
+          json.dump(manifest, open("latest.json", "w", encoding="utf-8"), ensure_ascii=False)
+          PY
           $S3 cp latest.json "s3://$SUPABASE_STORAGE_BUCKET/app/latest.json" --content-type application/json --cache-control no-cache
           echo "Toleo $VERSION ($BUILD_NUMBER) limechapishwa: $KEY"
           # Arifa kwa simu zote za wamiliki: "Toleo jipya liko tayari". Ikishindwa, build haivunjiki.
