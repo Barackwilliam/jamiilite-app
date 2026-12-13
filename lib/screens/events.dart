@@ -92,7 +92,10 @@ class EventTile extends StatelessWidget {
 }
 
 class EventsScreen extends StatefulWidget {
-  const EventsScreen({super.key});
+  const EventsScreen({super.key, this.embedded = false});
+
+  /// Ndani ya kichupo cha Live: kichwa kiko juu ya vichupo, kwa hiyo hakirudiwi hapa.
+  final bool embedded;
 
   @override
   State<EventsScreen> createState() => _EventsScreenState();
@@ -133,16 +136,18 @@ class _EventsScreenState extends State<EventsScreen> {
         }
         final todaySales = all.where((e) => e.kind == EventKind.sale && _day(s, e.when) == s.t('Leo'));
         return ListView(
-          padding: const EdgeInsets.fromLTRB(18, 8, 18, 110),
+          padding: EdgeInsets.fromLTRB(18, widget.embedded ? 16 : 8, 18, 110),
           physics: const AlwaysScrollableScrollPhysics(),
           children: [
-            Row(
-              children: [
-                Expanded(child: Text(s.t('Matukio'), style: headline.copyWith(fontSize: 24))),
-                LivePill(label: s.t('Moja kwa moja')),
-              ],
-            ),
-            const SizedBox(height: 6),
+            if (!widget.embedded) ...[
+              Row(
+                children: [
+                  Expanded(child: Text(s.t('Matukio'), style: headline.copyWith(fontSize: 24))),
+                  LivePill(label: s.t('Moja kwa moja')),
+                ],
+              ),
+              const SizedBox(height: 6),
+            ],
             Text(
               '${todaySales.length} ${s.t('mauzo leo')} · ${tsh(todaySales.fold<num>(0, (a, e) => a + (e.amount ?? 0)))}',
               style: TextStyle(color: Brand.muted),

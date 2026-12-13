@@ -23,6 +23,7 @@ App ya Flutter kwa wamiliki wa hotspot tu (si wateja). Inaongea na `/api/v1/` ya
 - `lib/live.dart` — LiveFeed: inauliza overview/routers kila sekunde 20 app ikiwa wazi, inatengeneza arifa (mauzo, router hewani/imezimika)
 - `lib/push.dart` — arifa za FCM: kusajili simu (`devices/`), arifa ikiwa wazi (`onForeground`), kugusa arifa (`onOpen` → Mauzo/Salio)
 - `lib/lock.dart` — AppLock: PIN (SHA-256 + salt kwenye secure storage), alama ya kidole, kufunga baada ya sekunde 30 nyuma, FLAG_SECURE; `_LockGate` kwenye `main.dart` inafunika app nzima
+- `lib/screens/network.dart` — kichupo cha Live: "Mtandao" (mapato ya leo, takwimu 4, ramani ya CustomPainter yenye packets, matukio ya mtandao, mfano) na "Matukio" (historia ya `events.dart`); inauliza `live/?since=` kila sekunde 3 kichupo kikiwa wazi tu
 - `lib/screens/` — lock (PinPad, setupPin, verifyOwner), login (karibu + fomu), home (pete ya mauzo), events, vouchers, routers (udhibiti: kata, muda, washa upya, WiFi, kasi, jina, muda wa bure), more (Menu: wasifu, Biashara, Akaunti, Msaada), settings (mipangilio yote), profile (logo, jina, namba), wallet, packages, sales, notifications
 - `lib/update/` — sasisho ndani ya app: kupakua APK (`installer_io.dart`), channel `tz.co.jamiitek.jamiilite/installer` kwenye `MainActivity.kt`, FileProvider `cache/updates/`
 
@@ -51,17 +52,18 @@ flutter build web --no-web-resources-cdn --dart-define=API_BASE=http://127.0.0.1
 - Mwonekano wa "Asili" (navy na machungwa ya toleo la kwanza) ndio wa kuanzia, kwa sababu ndio sura ya chapa; Giza, Mwanga na Simu ni machaguo.
 - Mipangilio yote iko ukurasa mmoja (Menu › ⚙ au Menu › Akaunti › Mipangilio), na Menu imepangwa kwa makundi (Biashara, Akaunti, Msaada), kwa sababu wamiliki walipotea kwenye orodha moja ndefu.
 - Kuchagua logo ni Kotlin ndogo (ACTION_GET_CONTENT + kupunguza picha) badala ya package mpya, kwa sababu ya ukubwa wa APK na sheria ya kutoongeza dependencies bila sababu.
+- Live inatumia data ile ile ya ramani ya dashboard (`ui/live.py` kupitia `GET live/`) na njia za packets za `live.js`, kwa sababu app na website zionyeshe kitu kimoja; inaacha kuuliza kichupo kikifichwa au app ikiwa nyuma, kwa sababu ya bando na betri.
 - Udhibiti wa router unatuma amri kwenye foleni ya backend (inatekelezwa kwenye check-in ~sekunde 10); skrini inauliza tena kila sekunde 8.
 - Kila toleo: sasisha `release_notes.json` (version sawa na pubspec, en + sw, mistari ≤ 6). Codemagic inaziweka kwenye `latest.json` tu kama version inalingana; karatasi ya sasisho (roketi, "Nini kipya") inazionyesha, kwa sababu karatasi ni ya app ya zamani na maandishi lazima yatoke server.
 - `min_version` ikiwa juu ya toleo lililosakinishwa, sasisho ni la lazima (karatasi haifungiki).
 
 ## ✅ Hali
-- Muundo mpya (Asili, Giza, Mwanga, Simu), Menu kwa makundi, Mipangilio, Wasifu wenye logo, udhibiti wa router, live updates, arifa (FCM) na kufuli ya PIN/kidole; analyze na test zinapita. Karatasi ya sasisho yenye "Nini kipya". Toleo 1.4.1 (1.4.0 iko hewani).
+- Muundo mpya (Asili, Giza, Mwanga, Simu), Menu kwa makundi, Mipangilio, Wasifu wenye logo, udhibiti wa router, live updates, arifa (FCM) na kufuli ya PIN/kidole; analyze na test zinapita. Karatasi ya sasisho yenye "Nini kipya". Kichupo cha Live (ramani ya mtandao kama dashboard). Toleo 1.4.1 (1.4.0 iko hewani).
 - Hapa hakuna Android SDK; Codemagic ndiyo inathibitisha Kotlin/Gradle.
 
 ## 🎯 Hatua zinazofuata
 1. Jaribu 1.4.0 kwenye simu: logo kutoka galeria, namba mpya (password), udhibiti wa router kwenye MikroTik halisi
-2. Merge PR za "Nini kipya" (backend kwanza) na toa 1.4.1; karatasi mpya inaonekana kuanzia sasisho linalofuata baada ya 1.4.1
+2. Merge PR ya Live (backend kwanza, inaleta `live/`) na toa 1.4.1; karatasi mpya inaonekana kuanzia sasisho linalofuata baada ya 1.4.1
 3. Thibitisha kufuli, kidole na arifa kwenye simu, kisha toa toleo kwa wote
 4. Ulinzi zaidi: ukaguzi wa root/debugger, `network_security_config`
 5. Cache ya offline (muhtasari na mauzo bila mtandao)

@@ -7,7 +7,7 @@ import 'lock.dart';
 import 'push.dart';
 import 'screens/profile.dart';
 import 'screens/settings.dart';
-import 'screens/events.dart';
+import 'screens/network.dart';
 import 'screens/notifications.dart' show NotificationsScreen;
 import 'screens/packages.dart';
 import 'screens/sales.dart';
@@ -225,7 +225,7 @@ class HomeShell extends StatefulWidget {
 }
 
 class _HomeShellState extends State<HomeShell> {
-  int _tab = const {'events': 1, 'vouchers': 2, 'routers': 3, 'more': 4}[showcaseScreen] ?? 0;
+  int _tab = const {'events': 1, 'live': 1, 'vouchers': 2, 'routers': 3, 'more': 4}[showcaseScreen] ?? 0;
 
   late final AppLifecycleListener _lifecycle;
   LiveFeed? _live;
@@ -369,14 +369,14 @@ class _HomeShellState extends State<HomeShell> {
     final s = AppScope.of(context);
     final pages = [
       HomeScreen(onOpenTab: (i) => setState(() => _tab = i), offlineSince: showcaseScreen == 'offline' ? '01:42' : null),
-      const EventsScreen(),
+      LiveTab(active: _tab == 1),
       VouchersScreen(onOpenTab: (i) => setState(() => _tab = i)),
       const RoutersScreen(),
       const MoreScreen(),
     ];
     final items = [
       (Icons.home_outlined, Icons.home_rounded, s.t('Nyumbani')),
-      (Icons.bolt_outlined, Icons.bolt_rounded, s.t('Matukio')),
+      (Icons.monitor_heart_outlined, Icons.monitor_heart_rounded, s.t('Live')),
       (Icons.confirmation_number_outlined, Icons.confirmation_number_rounded, s.t('Vocha')),
       (Icons.router_outlined, Icons.router_rounded, s.t('Routers')),
       (Icons.menu_rounded, Icons.menu_open_rounded, s.t('Menu')),
