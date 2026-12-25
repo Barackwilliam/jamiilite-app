@@ -1,19 +1,15 @@
 {
-  "version": "1.4.1",
+  "version": "1.5.0",
   "sw": [
-    "Live: ona ramani ya mtandao wako na kila mteja anayeingia au kulipa, papo hapo",
-    "Menu mpya iliyopangwa kwa makundi",
-    "Mipangilio yote mahali pamoja",
-    "Weka logo ya biashara yako, wateja wanaiona wanapolipa",
-    "Mwonekano wa Asili, Giza na Mwanga",
-    "Ujumbe mpya wa sasisho unaoonyesha kilichobadilika"
+    "Sasisho dogo zaidi: simu inapakua faili linaloilingana tu (karibu nusu ya ukubwa)",
+    "Lipia usajili kwa simu (Airtel Money, Mixx) moja kwa moja kutoka Usajili",
+    "Malipo ya wateja yanathibitishwa na Pesapal, vocha zinatoka zenyewe",
+    "Maboresho ya usalama na uimara"
   ],
   "en": [
-    "Live: watch your network map and every customer who logs in or pays, as it happens",
-    "A new menu, neatly grouped",
-    "All settings in one place",
-    "Add your business logo, customers see it when they pay",
-    "Classic, Dark and Light looks",
-    "A new update screen that shows what changed"
+    "Smaller updates: your phone downloads only the file it needs (about half the size)",
+    "Pay your subscription by phone (Airtel Money, Mixx) straight from Subscription",
+    "Customer payments are confirmed by Pesapal and vouchers are issued automatically",
+    "Security and reliability improvements"
   ]
 }

@@ -48,6 +48,15 @@ android {
     }
 }
 
+// APK ya release iliyosainiwa kwa debug haiwezi kusasishwa na toleo halisi ("App not installed").
+// Kwa hiyo bila ufunguo wa Codemagic, release inakataliwa, isipokuwa ALLOW_DEBUG_SIGNING=true (majaribio ya ndani).
+gradle.taskGraph.whenReady {
+    val wantsRelease = allTasks.any { it.name.startsWith("assemble") && it.name.endsWith("Release") }
+    if (wantsRelease && System.getenv("CM_KEYSTORE_PATH") == null && System.getenv("ALLOW_DEBUG_SIGNING") != "true") {
+        throw GradleException("Ufunguo wa kusaini haupo (CM_KEYSTORE_PATH). Weka ALLOW_DEBUG_SIGNING=true kwa majaribio ya ndani tu.")
+    }
+}
+
 kotlin {
     compilerOptions {
         jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
