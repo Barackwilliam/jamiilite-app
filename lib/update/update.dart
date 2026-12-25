@@ -35,6 +35,21 @@ int compareVersions(String a, String b) {
   return 0;
 }
 
+/// APK ndogo inayolingana na simu (`apks` ya `app/version/`), au APK ya pamoja (`apk_url`) kama hakuna.
+/// Inarudisha (url, ukubwa).
+(String, int) pickApk(Map<String, dynamic> data, List<String> abis) {
+  final apks = data['apks'];
+  if (apks is Map) {
+    for (final abi in abis) {
+      final item = apks[abi];
+      if (item is Map && '${item['url'] ?? ''}'.isNotEmpty) {
+        return ('${item['url']}', (item['size_bytes'] as num?)?.toInt() ?? 0);
+      }
+    }
+  }
+  return ('${data['apk_url'] ?? ''}', (data['size_bytes'] as num?)?.toInt() ?? 0);
+}
+
 /// Je, toleo `release` ni jipya kuliko lililosakinishwa (`version` + `build`)?
 bool isNewer(Release release, String version, int build) {
   final c = compareVersions(release.version, version);
@@ -53,12 +68,13 @@ Future<bool?> checkForUpdate(BuildContext context, Session s, {bool force = fals
   try {
     final info = await PackageInfo.fromPlatform();
     final data = await s.api.get('app/version/');
+    final (apkUrl, apkSize) = pickApk(data, await installer.supportedAbis());
     final release = Release(
       '${data['latest_version'] ?? ''}',
       (data['latest_build'] as num?)?.toInt() ?? 0,
       '${data['min_version'] ?? ''}',
-      '${data['apk_url'] ?? ''}',
-      (data['size_bytes'] as num?)?.toInt() ?? 0,
+      apkUrl,
+      apkSize,
       notes: ((data['notes'] as List?) ?? const []).map((e) => '$e').where((e) => e.isNotEmpty).toList(),
     );
     final build = int.tryParse(info.buildNumber) ?? 0;

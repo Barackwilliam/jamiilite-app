@@ -10,7 +10,7 @@ workflows:
   android-release:
     name: Android APK (release)
     instance_type: mac_mini_m2
-    max_build_duration: 40
+    max_build_duration: 60
     environment:
       flutter: stable
       java: 21   # lint ya plugin za Firebase inahitaji JDK 21 (List.removeLast)
@@ -20,11 +20,29 @@ workflows:
         - firebase   # FCM_API_KEY, FCM_APP_ID, FCM_SENDER_ID, FCM_PROJECT_ID (arifa za push)
       vars:
         API_BASE: https://wifi.jamiitek.co.tz
+    # Kila PR ikiunganishwa kwenye main (push), toleo jipya linajengwa, linapakiwa website
+    # na kutangazwa kwa simu zote. Tag v* bado inafanya kazi kwa toleo la mkono.
     triggering:
       events:
+        - push
         - tag
+      branch_patterns:
+        - pattern: "main"
+          include: true
+          source: true
       tag_patterns:
         - pattern: "v*"
+      cancel_previous_builds: true
+    # Mabadiliko ya maelezo tu (README, CLAUDE.md) hayatoi toleo jipya kwa wamiliki.
+    when:
+      changeset:
+        includes:
+          - "lib/**"
+          - "android/**"
+          - "assets/**"
+          - "pubspec.yaml"
+          - "pubspec.lock"
+          - "release_notes.json"
     scripts:
       - name: Andaa ufunguo wa kusaini
         script: |
@@ -38,18 +56,27 @@ workflows:
           flutter test
       - name: Jenga APK
         script: |
-          # arm + arm64 tu (simu halisi); x86_64 ni ya emulator. Supabase ina kikomo cha 50 MB.
-          flutter build apk --release \
-            --target-platform android-arm,android-arm64 \
-            --obfuscate --split-debug-info=build/debug-info \
-            --build-number=$BUILD_NUMBER \
-            --dart-define=API_BASE=$API_BASE \
-            --dart-define=FCM_API_KEY=$FCM_API_KEY \
-            --dart-define=FCM_APP_ID=$FCM_APP_ID \
-            --dart-define=FCM_SENDER_ID=$FCM_SENDER_ID \
-            --dart-define=FCM_PROJECT_ID=$FCM_PROJECT_ID
-          cp build/app/outputs/flutter-apk/app-release.apk \
-            build/app/outputs/flutter-apk/jamiilite-5g.apk
+          set -e
+          OUT=build/app/outputs/flutter-apk
+          build() {
+            # $1 = platforms, $2 = jina la faili. versionCode ni BUILD_NUMBER kwa APK zote tatu, ili
+            # simu yenye yoyote kati yake ipokee toleo linalofuata (si --split-per-abi, inabadilisha versionCode).
+            flutter build apk --release \
+              --target-platform "$1" \
+              --obfuscate --split-debug-info="build/debug-info/$2" \
+              --build-number=$BUILD_NUMBER \
+              --dart-define=API_BASE=$API_BASE \
+              --dart-define=FCM_API_KEY=$FCM_API_KEY \
+              --dart-define=FCM_APP_ID=$FCM_APP_ID \
+              --dart-define=FCM_SENDER_ID=$FCM_SENDER_ID \
+              --dart-define=FCM_PROJECT_ID=$FCM_PROJECT_ID
+            cp "$OUT/app-release.apk" "$OUT/$2.apk"
+          }
+          # APK ndogo kwa sasisho ndani ya app (karibu nusu ya ukubwa): arm64 (simu nyingi) na arm (za zamani).
+          build android-arm64 jamiilite-5g-arm64
+          build android-arm jamiilite-5g-arm
+          # APK ya pamoja (arm + arm64) kwa website, kwa sababu ukurasa haujui simu ya mgeni.
+          build android-arm,android-arm64 jamiilite-5g
       - name: Pakia Supabase (website na app zinaona toleo jipya)
         script: |
           set -e
@@ -65,14 +92,20 @@ workflows:
           command -v aws >/dev/null || pip3 install --quiet --user awscli
           export PATH="$HOME/.local/bin:$PATH"
           VERSION=$(grep '^version:' pubspec.yaml | sed 's/version: *//; s/+.*//')
-          APK=build/app/outputs/flutter-apk/jamiilite-5g.apk
+          OUT=build/app/outputs/flutter-apk
+          APK=$OUT/jamiilite-5g.apk
           KEY="app/jamiilite-5g-$VERSION-$BUILD_NUMBER.apk"
+          KEY_ARM64="app/jamiilite-5g-$VERSION-$BUILD_NUMBER-arm64.apk"
+          KEY_ARM="app/jamiilite-5g-$VERSION-$BUILD_NUMBER-arm.apk"
           S3="aws s3 --endpoint-url https://$SUPABASE_PROJECT_REF.supabase.co/storage/v1/s3 --region $SUPABASE_S3_REGION"
           # APK kwanza, latest.json mwisho: app isielekezwe kwenye faili ambalo halipo.
           $S3 cp "$APK" "s3://$SUPABASE_STORAGE_BUCKET/$KEY" --content-type application/vnd.android.package-archive
+          $S3 cp "$OUT/jamiilite-5g-arm64.apk" "s3://$SUPABASE_STORAGE_BUCKET/$KEY_ARM64" --content-type application/vnd.android.package-archive
+          $S3 cp "$OUT/jamiilite-5g-arm.apk" "s3://$SUPABASE_STORAGE_BUCKET/$KEY_ARM" --content-type application/vnd.android.package-archive
+          export KEY_ARM64 KEY_ARM SIZE_ARM64=$(wc -c < "$OUT/jamiilite-5g-arm64.apk" | tr -d " ") SIZE_ARM=$(wc -c < "$OUT/jamiilite-5g-arm.apk" | tr -d " ")
           # latest.json pamoja na "Nini kipya" (release_notes.json), ikiwa ni ya toleo hili hili tu.
           python3 - "$VERSION" "$BUILD_NUMBER" "$KEY" "$(wc -c < "$APK" | tr -d " ")" "${APP_MIN_VERSION:-}" <<'PY'
-          import datetime, json, sys
+          import datetime, json, os, sys
           version, build, key, size, min_version = sys.argv[1:]
           try:
               raw = json.load(open("release_notes.json", encoding="utf-8"))
@@ -83,6 +116,9 @@ workflows:
               print("ONYO: release_notes.json si ya toleo", version, "- karatasi ya sasisho haitaonyesha 'Nini kipya'")
           manifest = {"version": version, "build": int(build), "apk_path": key, "size_bytes": int(size),
                       "min_version": min_version, "notes": notes,
+                      # APK ndogo kwa kila aina ya simu (sasisho ndani ya app).
+                      "apks": {"arm64-v8a": {"path": os.environ["KEY_ARM64"], "size_bytes": int(os.environ["SIZE_ARM64"])},
+                               "armeabi-v7a": {"path": os.environ["KEY_ARM"], "size_bytes": int(os.environ["SIZE_ARM"])}},
                       "released_at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}
           json.dump(manifest, open("latest.json", "w", encoding="utf-8"), ensure_ascii=False)
           PY
@@ -91,5 +127,5 @@ workflows:
           # Arifa kwa simu zote za wamiliki: "Toleo jipya liko tayari". Ikishindwa, build haivunjiki.
           curl -s -m 60 -X POST "$API_BASE/api/v1/app/announce/" || echo "ONYO: tangazo la toleo halikufika"
     artifacts:
-      - build/app/outputs/flutter-apk/jamiilite-5g.apk
+      - build/app/outputs/flutter-apk/jamiilite-5g*.apk
       - build/app/outputs/mapping/release/mapping.txt

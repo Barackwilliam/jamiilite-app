@@ -19,4 +19,19 @@ void main() {
     expect(isNewer(r('0.9.9', 99), '1.0.0', 1), isFalse);
     expect(compareVersions('1.10.0', '1.9.3'), 1);
   });
+
+  test('pickApk inachagua APK ndogo ya simu, au ya pamoja kama haipo', () {
+    final data = <String, dynamic>{
+      'apk_url': 'https://x/all.apk',
+      'size_bytes': 30,
+      'apks': {
+        'arm64-v8a': {'url': 'https://x/arm64.apk', 'size_bytes': 14},
+        'armeabi-v7a': {'url': 'https://x/arm.apk', 'size_bytes': 12},
+      },
+    };
+    expect(pickApk(data, ['arm64-v8a', 'armeabi-v7a']), ('https://x/arm64.apk', 14));
+    expect(pickApk(data, ['armeabi-v7a', 'armeabi']), ('https://x/arm.apk', 12));
+    expect(pickApk(data, ['x86_64']), ('https://x/all.apk', 30));
+    expect(pickApk({'apk_url': 'https://x/all.apk', 'size_bytes': 30}, ['arm64-v8a']), ('https://x/all.apk', 30));
+  });
 }

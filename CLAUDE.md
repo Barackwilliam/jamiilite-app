@@ -37,7 +37,9 @@ flutter build web --no-web-resources-cdn --dart-define=API_BASE=http://127.0.0.1
 ## 🧭 Maamuzi
 - Mantiki yote iko backend; app inaonyesha tu, kwa sababu sheria ziwe moja.
 - Toleo jipya linatangazwa na `/api/v1/app/version/`, kwa sababu app haiko Play Store bado.
-- Ufunguo wa kusaini ukae Codemagic tu (kundi la env `keystore`, base64); bila `CM_KEYSTORE_PATH` release inasainiwa kwa debug.
+- Ufunguo wa kusaini ukae Codemagic tu (kundi la env `keystore`, base64); bila `CM_KEYSTORE_PATH` release inakataliwa (isipokuwa `ALLOW_DEBUG_SIGNING=true` kwa majaribio ya ndani), kwa sababu APK ya debug haiwezi kusasishwa na toleo halisi.
+- Kila PR ikiunganishwa kwenye `main` (inayogusa lib/android/assets/pubspec/release_notes), Codemagic inajenga, inapakia website na kutangaza toleo kwa simu zote.
+- APK tatu kwa kila toleo, zote na versionCode moja (BUILD_NUMBER): arm64 na arm (ndogo, kwa sasisho ndani ya app, `apks` ya `app/version/`) na ya pamoja (website). Si `--split-per-abi`, kwa sababu inabadilisha versionCode na kuvunja sasisho kati ya APK hizo.
 - APK na `app/latest.json` zinakaa Supabase Storage (Codemagic inazipakia kwa S3 keys, kundi la env `supabase`).
 - Sasisho bila package mpya ya Flutter: Kotlin ndogo + `androidx.core` FileProvider. Android inauliza mmiliki athibitishe (haiwezi kuwa kimya).
 - Kiingereza ni lugha ya msingi ya app (kama website); lugha ya mmiliki kutoka backend inashinda baada ya kuingia.
@@ -58,7 +60,7 @@ flutter build web --no-web-resources-cdn --dart-define=API_BASE=http://127.0.0.1
 - `min_version` ikiwa juu ya toleo lililosakinishwa, sasisho ni la lazima (karatasi haifungiki).
 
 ## ✅ Hali
-- Muundo mpya (Asili, Giza, Mwanga, Simu), Menu kwa makundi, Mipangilio, Wasifu wenye logo, udhibiti wa router, live updates, arifa (FCM) na kufuli ya PIN/kidole; analyze na test zinapita. Karatasi ya sasisho yenye "Nini kipya". Kichupo cha Live (ramani ya mtandao kama dashboard). Toleo 1.4.1 (1.4.0 iko hewani).
+- Muundo mpya (Asili, Giza, Mwanga, Simu), Menu kwa makundi, Mipangilio, Wasifu wenye logo, udhibiti wa router, live updates, arifa (FCM) na kufuli ya PIN/kidole; analyze na test zinapita. Karatasi ya sasisho yenye "Nini kipya". Kichupo cha Live (ramani ya mtandao kama dashboard). Toleo 1.5.0: sasisho dogo kwa kila aina ya simu.
 - Hapa hakuna Android SDK; Codemagic ndiyo inathibitisha Kotlin/Gradle.
 
 ## 🎯 Hatua zinazofuata

@@ -7,3 +7,5 @@ Future<String> downloadApk(String url, void Function(double progress) onProgress
 }
 
 Future<String> installApk(String path) async => 'started';
+
+Future<List<String>> supportedAbis() async => const [];

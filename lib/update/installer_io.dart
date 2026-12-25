@@ -39,3 +39,13 @@ Future<String> installApk(String path) async {
   final result = await _channel.invokeMethod<String>('install', {'path': path});
   return result ?? 'started';
 }
+
+/// Aina za processor (ABI) za simu hii, bora kwanza, mfano ['arm64-v8a', 'armeabi-v7a'].
+Future<List<String>> supportedAbis() async {
+  try {
+    final list = await _channel.invokeMethod<List<Object?>>('abis');
+    return (list ?? const []).map((e) => '$e').toList();
+  } catch (_) {
+    return const [];
+  }
+}

@@ -81,6 +81,11 @@ class MainActivity : FlutterFragmentActivity() {
             }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "tz.co.jamiitek.jamiilite/installer")
             .setMethodCallHandler { call, result ->
+                if (call.method == "abis") {
+                    // Aina za processor za simu hii (bora kwanza): app inapakua APK ndogo inayolingana.
+                    result.success(Build.SUPPORTED_ABIS.toList())
+                    return@setMethodCallHandler
+                }
                 if (call.method != "install") {
                     result.notImplemented()
                     return@setMethodCallHandler
