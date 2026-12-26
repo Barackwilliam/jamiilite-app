@@ -60,12 +60,12 @@ flutter build web --no-web-resources-cdn --dart-define=API_BASE=http://127.0.0.1
 - `min_version` ikiwa juu ya toleo lililosakinishwa, sasisho ni la lazima (karatasi haifungiki).
 
 ## ✅ Hali
-- Muundo mpya (Asili, Giza, Mwanga, Simu), Menu kwa makundi, Mipangilio, Wasifu wenye logo, udhibiti wa router, live updates, arifa (FCM) na kufuli ya PIN/kidole; analyze na test zinapita. Karatasi ya sasisho yenye "Nini kipya". Kichupo cha Live (ramani ya mtandao kama dashboard). Toleo 1.5.0: sasisho dogo kwa kila aina ya simu.
+- Muundo mpya (Asili, Giza, Mwanga, Simu), Menu kwa makundi, Mipangilio, Wasifu wenye logo, udhibiti wa router, live updates, arifa (FCM) na kufuli ya PIN/kidole; analyze na test zinapita. Karatasi ya sasisho yenye "Nini kipya". Kichupo cha Live (ramani ya mtandao kama dashboard). Toleo 1.5.0 (build 15) liko hewani tangu 2026-12-26: sasisho dogo kwa kila aina ya simu (APK arm64 ~MB 19.6, arm ~MB 17.2, ya pamoja ~MB 34 kwa website).
 - Hapa hakuna Android SDK; Codemagic ndiyo inathibitisha Kotlin/Gradle.
 
 ## 🎯 Hatua zinazofuata
-1. Jaribu 1.4.0 kwenye simu: logo kutoka galeria, namba mpya (password), udhibiti wa router kwenye MikroTik halisi
-2. Merge PR ya Live (backend kwanza, inaleta `live/`) na toa 1.4.1; karatasi mpya inaonekana kuanzia sasisho linalofuata baada ya 1.4.1
-3. Thibitisha kufuli, kidole na arifa kwenye simu, kisha toa toleo kwa wote
+1. Jaribu 1.5.0 kwenye simu halisi: sasisho dogo (APK ya arm64/arm), arifa ya toleo, kulipa usajili kwa simu, logo, udhibiti wa router kwenye MikroTik halisi
+2. Unganisha webhook ya GitHub kwenye Codemagic: `codemagic.yaml` ina trigger ya push kwenye `main`, lakini merge ya PR #7 haikuanzisha build; kwa sasa build inaanzishwa kwa API (`POST https://api.codemagic.io/builds`, appId `6b1b1c4f931c4d367a81daa7`, workflow `android-release`, branch `main`)
+3. Thibitisha kufuli, kidole na arifa kwenye simu
 4. Ulinzi zaidi: ukaguzi wa root/debugger, `network_security_config`
 5. Cache ya offline (muhtasari na mauzo bila mtandao)
