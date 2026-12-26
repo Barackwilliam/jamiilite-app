@@ -34,7 +34,15 @@ class Session extends ChangeNotifier {
   }
 
   Future<void> signIn(String phone, String password) async {
-    final data = await api.post('auth/login/', {'phone': phone, 'password': password});
+    await _adopt(await api.post('auth/login/', {'phone': phone, 'password': password}));
+  }
+
+  /// Akaunti mpya ndani ya app; backend inarudisha token kama kuingia, kwa hiyo mmiliki yuko ndani papo hapo.
+  Future<void> signUp(String businessName, String phone, String password) async {
+    await _adopt(await api.post('auth/signup/', {'business_name': businessName, 'phone': phone, 'password': password, 'language': lang}));
+  }
+
+  Future<void> _adopt(Map<String, dynamic> data) async {
     api.token = data['token'] as String;
     owner = data['owner'] as Map<String, dynamic>?;
     await _storage.write(key: 'token', value: api.token);

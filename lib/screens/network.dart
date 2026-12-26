@@ -231,7 +231,7 @@ class _NetworkViewState extends State<NetworkView> with SingleTickerProviderStat
   final List<_Floater> _floaters = [];
   final List<int> _recent = []; // muda wa matukio ya dakika iliyopita
   Map<String, dynamic> _stats = const {};
-  String _gateway = 'Pesapal';
+  String? _gateway; // jina kutoka backend ("Bank"/"Benki"); kabla ya hapo neno la app
   int? _cursor;
   bool _loaded = false;
   bool _demo = false;
@@ -315,7 +315,7 @@ class _NetworkViewState extends State<NetworkView> with SingleTickerProviderStat
       _loaded = true;
       _routers = routers;
       _stats = Map<String, dynamic>.from(data['stats'] as Map? ?? const {});
-      _gateway = '${data['gateway'] ?? 'Pesapal'}';
+      _gateway = data['gateway'] as String?;
       _cursor = (data['cursor'] as num?)?.toInt() ?? _cursor;
       if (data['backfill'] == true) {
         _log
@@ -413,7 +413,7 @@ class _NetworkViewState extends State<NetworkView> with SingleTickerProviderStat
           for (var i = 0; i < math.min(names.length, _maxRouters); i++)
             LiveRouter(id: 'demo$i', name: names[i], online: true, clients: 2 + (i * 3) % 5, seen: _now),
         ];
-        _gateway = s.t('Pesapal (mfano)');
+        _gateway = s.t('Benki (mfano)');
         _stats = {'today_amount': 18500, 'today_count': 21, 'accepts': 34, 'rejects': 2};
       } else {
         _routers = [];
@@ -598,7 +598,7 @@ class _NetworkViewState extends State<NetworkView> with SingleTickerProviderStat
                               routers: _routers,
                               packets: _packets,
                               floaters: _floaters,
-                              gateway: _gateway,
+                              gateway: _gateway ?? s.t('Benki'),
                               labels: (s.t('wateja'), s.t('Online'), s.t('Offline'), s.t('Hakuna router bado')),
                               repaint: _frame,
                             ),

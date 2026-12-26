@@ -471,7 +471,7 @@ class BrandLogo extends StatelessWidget {
       width: size,
       height: size,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(size * .22),
+        shape: BoxShape.circle, // logo ya Muhuri ni duara
         boxShadow: glow
             ? [
                 BoxShadow(
@@ -615,15 +615,16 @@ class Avatar extends StatelessWidget {
       ),
       child: url.isEmpty
           ? initial
-          : Padding(
-              padding: EdgeInsets.all(size * .08),
-              child: Image.network(
-                url,
-                fit: BoxFit.contain,
-                errorBuilder: (_, _, _) => DecoratedBox(
-                  decoration: BoxDecoration(shape: BoxShape.circle, color: filled ? Brand.pill : Brand.card),
-                  child: Center(child: initial),
-                ),
+          // Picha inajaza duara lote (cover): logo ya mraba au mstatili isionekane kama kisanduku ndani ya duara.
+          : Image.network(
+              url,
+              width: size,
+              height: size,
+              fit: BoxFit.cover,
+              filterQuality: FilterQuality.medium,
+              errorBuilder: (_, _, _) => DecoratedBox(
+                decoration: BoxDecoration(shape: BoxShape.circle, color: filled ? Brand.pill : Brand.card),
+                child: Center(child: initial),
               ),
             ),
     );
