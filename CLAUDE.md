@@ -9,7 +9,7 @@ App ya Flutter kwa wamiliki wa hotspot tu (si wateja). Inaongea na `/api/v1/` ya
 - Flutter stable (3.50+), Dart 3; Material iko kwenye package `material_ui`
 - Packages: http, flutter_secure_storage (token), shared_preferences (lugha, arifa), firebase_core + firebase_messaging (push), local_auth + crypto (kufuli), url_launcher, share_plus, path_provider, package_info_plus, intl
 - Fonts: Outfit (vichwa), Inter (maandishi) ndani ya `assets/fonts`
-- Logo: `assets/brand/logo.webp` (widget `BrandLogo` kwenye `lib/widgets/ui.dart`); icon ya launcher (adaptive, navy `#020830`) na splash zinatoka logo hiyo hiyo
+- Logo: "Muhuri" (duara la navy lenye pete za dhahabu) `assets/brand/logo.webp` (widget `BrandLogo` ni duara, `lib/widgets/ui.dart`); icon ya launcher (adaptive, navy `#020830`) na splash zinatoka logo hiyo hiyo
 - Build: Codemagic (`codemagic.yaml`), APK iliyosainiwa; Android tu
 
 ## 📁 Muundo
@@ -24,7 +24,8 @@ App ya Flutter kwa wamiliki wa hotspot tu (si wateja). Inaongea na `/api/v1/` ya
 - `lib/push.dart` — arifa za FCM: kusajili simu (`devices/`), arifa ikiwa wazi (`onForeground`), kugusa arifa (`onOpen` → Mauzo/Salio)
 - `lib/lock.dart` — AppLock: PIN (SHA-256 + salt kwenye secure storage), alama ya kidole, kufunga baada ya sekunde 30 nyuma, FLAG_SECURE; `_LockGate` kwenye `main.dart` inafunika app nzima
 - `lib/screens/network.dart` — kichupo cha Live: "Mtandao" (mapato ya leo, takwimu 4, ramani ya CustomPainter yenye packets, matukio ya mtandao, mfano) na "Matukio" (historia ya `events.dart`); inauliza `live/?since=` kila sekunde 3 kichupo kikiwa wazi tu
-- `lib/screens/` — lock (PinPad, setupPin, verifyOwner), login (karibu + fomu), home (pete ya mauzo), events, vouchers, routers (udhibiti: kata, muda, washa upya, WiFi, kasi, jina, muda wa bure), more (Menu: wasifu, Biashara, Akaunti, Msaada), settings (mipangilio yote), profile (logo, jina, namba), wallet, packages, sales, notifications
+- `lib/screens/signup.dart` — kufungua akaunti ndani ya app: karatasi (`showGlassSheet`) yenye jina la biashara, namba na password (jicho + kipimo cha nguvu), `Session.signUp` → `auth/signup/`
+- `lib/screens/` — lock (PinPad, setupPin, verifyOwner), login (karibu yenye logo kubwa ndani ya duara la vistari + fomu), home (pete ya mauzo), events, vouchers, routers (udhibiti: kata, muda, washa upya, WiFi, kasi, jina, muda wa bure), more (Menu: wasifu, Biashara, Akaunti, Msaada), settings (mipangilio yote), profile (logo, jina, namba), wallet, packages, sales, notifications
 - `lib/update/` — sasisho ndani ya app: kupakua APK (`installer_io.dart`), channel `tz.co.jamiitek.jamiilite/installer` kwenye `MainActivity.kt`, FileProvider `cache/updates/`
 
 ## ▶️ Commands
@@ -58,9 +59,12 @@ flutter build web --no-web-resources-cdn --dart-define=API_BASE=http://127.0.0.1
 - Udhibiti wa router unatuma amri kwenye foleni ya backend (inatekelezwa kwenye check-in ~sekunde 10); skrini inauliza tena kila sekunde 8.
 - Kila toleo: sasisha `release_notes.json` (version sawa na pubspec, en + sw, mistari ≤ 6). Codemagic inaziweka kwenye `latest.json` tu kama version inalingana; karatasi ya sasisho (roketi, "Nini kipya") inazionyesha, kwa sababu karatasi ni ya app ya zamani na maandishi lazima yatoke server.
 - `min_version` ikiwa juu ya toleo lililosakinishwa, sasisho ni la lazima (karatasi haifungiki).
+- Kujisajili ni ndani ya app (karatasi juu ya skrini ya karibu, sehemu 3, bila kurudia password kwa sababu kuna jicho), kwa sababu kumpeleka mmiliki kwenye browser kulimpoteza; backend inatumia `SignupForm` ile ile ya website.
+- Skrini ya karibu haionyeshi data ya mfano (vocha, mauzo bandia), kwa sababu mmiliki alitaka isionyeshe kitu cha uongo.
+- Avatar inajaza duara (`BoxFit.cover`), kwa sababu logo za mraba zilionekana kisanduku ndani ya duara.
 
 ## ✅ Hali
-- Muundo mpya (Asili, Giza, Mwanga, Simu), Menu kwa makundi, Mipangilio, Wasifu wenye logo, udhibiti wa router, live updates, arifa (FCM) na kufuli ya PIN/kidole; analyze na test zinapita. Karatasi ya sasisho yenye "Nini kipya". Kichupo cha Live (ramani ya mtandao kama dashboard). Toleo 1.5.0 (build 15) liko hewani tangu 2026-12-26: sasisho dogo kwa kila aina ya simu (APK arm64 ~MB 19.6, arm ~MB 17.2, ya pamoja ~MB 34 kwa website).
+- Muundo mpya (Asili, Giza, Mwanga, Simu), Menu kwa makundi, Mipangilio, Wasifu wenye logo, udhibiti wa router, live updates, arifa (FCM) na kufuli ya PIN/kidole; analyze na test zinapita. Karatasi ya sasisho yenye "Nini kipya". Kichupo cha Live (ramani ya mtandao kama dashboard). Toleo 1.5.0 (build 15) liko hewani tangu 2026-12-26: sasisho dogo kwa kila aina ya simu (APK arm64 ~MB 19.6, arm ~MB 17.2, ya pamoja ~MB 34 kwa website). Toleo 1.6.0 (logo ya Muhuri, karibu mpya, kujisajili ndani ya app) liko kwenye branch; linahitaji `auth/signup/` ya backend iwe hewani kwanza.
 - Hapa hakuna Android SDK; Codemagic ndiyo inathibitisha Kotlin/Gradle.
 
 ## 🎯 Hatua zinazofuata

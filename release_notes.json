@@ -1,15 +1,17 @@
 {
-  "version": "1.5.0",
+  "version": "1.6.0",
   "sw": [
-    "Sasisho dogo zaidi: simu inapakua faili linaloilingana tu (karibu nusu ya ukubwa)",
-    "Lipia usajili kwa simu (Airtel Money, Mixx) moja kwa moja kutoka Usajili",
-    "Malipo ya wateja yanathibitishwa na Pesapal, vocha zinatoka zenyewe",
-    "Maboresho ya usalama na uimara"
+    "Fungua akaunti ndani ya app: jina la biashara, namba na password tu",
+    "Logo mpya ya JamiiLite 5G kwenye app, icon na skrini ya kuanza",
+    "Skrini mpya ya kukaribisha yenye logo kubwa",
+    "Picha ya wasifu sasa inajaza duara lote",
+    "Ramani ya Live inaonyesha Benki badala ya jina la mtoa huduma"
   ],
   "en": [
-    "Smaller updates: your phone downloads only the file it needs (about half the size)",
-    "Pay your subscription by phone (Airtel Money, Mixx) straight from Subscription",
-    "Customer payments are confirmed by Pesapal and vouchers are issued automatically",
-    "Security and reliability improvements"
+    "Create your account inside the app: business name, phone and password only",
+    "New JamiiLite 5G logo in the app, icon and splash screen",
+    "New welcome screen with a large logo",
+    "Your profile picture now fills the whole circle",
+    "The Live map shows Bank instead of the provider's name"
   ]
 }

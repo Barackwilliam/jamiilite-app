@@ -1,14 +1,13 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
-import 'package:url_launcher/url_launcher.dart';
 
-import '../api.dart';
 import '../session.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/kit.dart';
 import '../widgets/ui.dart';
+import 'signup.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -116,7 +115,7 @@ class _LoginScreenState extends State<LoginScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         SizedBox(height: h * .03),
-        const _TicketArt(),
+        const _LogoArt(),
         SizedBox(height: h * .03),
         Text(
           s.t('Biashara yako ya WiFi, mfukoni mwako.'),
@@ -132,11 +131,7 @@ class _LoginScreenState extends State<LoginScreen> {
         SizedBox(height: h * .05),
         GoldButton(label: s.t('Ingia'), icon: null, onTap: () => setState(() => _form = true)),
         const SizedBox(height: 12),
-        GhostButton(
-          label: s.t('Fungua akaunti'),
-          height: 58,
-          onTap: () => launchUrl(Uri.parse('$apiBase/jisajili/'), mode: LaunchMode.externalApplication),
-        ),
+        GhostButton(label: s.t('Fungua akaunti'), height: 58, onTap: () => showSignupSheet(context)),
         const SizedBox(height: 14),
         Text(
           s.t('Siku za bure kwanza · Lipa kwa simu'),
@@ -204,7 +199,7 @@ class _LoginScreenState extends State<LoginScreen> {
         const SizedBox(height: 18),
         Center(
           child: TextButton(
-            onPressed: () => launchUrl(Uri.parse('$apiBase/jisajili/'), mode: LaunchMode.externalApplication),
+            onPressed: () => showSignupSheet(context),
             child: Text.rich(
               TextSpan(
                 text: '${s.t('Mgeni?')} ',
@@ -289,16 +284,16 @@ class _GlowPainter extends CustomPainter {
   bool shouldRepaint(_GlowPainter old) => old.dark != dark || old.a != a;
 }
 
-/// Picha ya kukaribisha: nembo ya WiFi juu ya tao, na vocha mbili zinazoelea.
-class _TicketArt extends StatefulWidget {
-  const _TicketArt();
+/// Picha ya kukaribisha: logo kubwa ya Muhuri ndani ya duara la vistari, na nukta inayozunguka polepole.
+class _LogoArt extends StatefulWidget {
+  const _LogoArt();
 
   @override
-  State<_TicketArt> createState() => _TicketArtState();
+  State<_LogoArt> createState() => _LogoArtState();
 }
 
-class _TicketArtState extends State<_TicketArt> with SingleTickerProviderStateMixin {
-  late final _c = AnimationController(vsync: this, duration: const Duration(seconds: 5))..repeat();
+class _LogoArtState extends State<_LogoArt> with SingleTickerProviderStateMixin {
+  late final _c = AnimationController(vsync: this, duration: const Duration(seconds: 14))..repeat();
 
   @override
   void dispose() {
@@ -308,140 +303,77 @@ class _TicketArtState extends State<_TicketArt> with SingleTickerProviderStateMi
 
   @override
   Widget build(BuildContext context) {
-    final s = AppScope.of(context);
     return SizedBox(
-      height: 300,
-      child: AnimatedBuilder(
-        animation: _c,
-        builder: (_, _) {
-          final f = math.sin(_c.value * 2 * math.pi);
-          return Stack(
-            clipBehavior: Clip.none,
-            alignment: Alignment.center,
-            children: [
-              Positioned.fill(child: CustomPaint(painter: _ArcPainter(Brand.fg))),
-              Positioned(
-                top: 6 + f * 3,
-                child: Container(
-                  width: 68,
-                  height: 68,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: Brand.pill,
-                    boxShadow: [BoxShadow(color: Brand.accent.withValues(alpha: .35), blurRadius: 34, spreadRadius: -4)],
-                  ),
-                  child: Icon(Icons.wifi_rounded, color: Brand.onPill, size: 32),
+      height: 320,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          Positioned.fill(
+            child: AnimatedBuilder(
+              animation: _c,
+              builder: (_, _) => CustomPaint(painter: _OrbitPainter(_c.value, Brand.fg, Brand.accent)),
+            ),
+          ),
+          Container(
+            width: 210,
+            height: 210,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              boxShadow: [
+                BoxShadow(color: Brand.accent.withValues(alpha: Brand.dark ? .22 : .16), blurRadius: 60, spreadRadius: 6),
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: Brand.dark ? .45 : .12),
+                  blurRadius: 34,
+                  offset: const Offset(0, 18),
                 ),
-              ),
-              Positioned(
-                top: 74 - f * 4,
-                right: -6,
-                child: Transform.rotate(
-                  angle: -.16,
-                  child: _Ticket(place: 'Kariakoo Hotspot', code: 'P4XN-2HD', price: 'Tsh 500', time: s.t('Saa 1'), faded: true),
-                ),
-              ),
-              Positioned(
-                top: 128 + f * 4,
-                left: 4,
-                child: Transform.rotate(
-                  angle: -.16,
-                  child: _Ticket(place: 'Kariakoo Hotspot', code: 'K7Q2-M9AB', price: 'Tsh 1,000', time: s.t('Saa 24')),
-                ),
-              ),
-            ],
-          );
-        },
+              ],
+            ),
+            child: const BrandLogo(size: 210, glow: false),
+          ),
+        ],
       ),
     );
   }
 }
 
-class _ArcPainter extends CustomPainter {
-  _ArcPainter(this.fg);
+class _OrbitPainter extends CustomPainter {
+  _OrbitPainter(this.t, this.fg, this.accent);
 
-  final Color fg;
+  final double t;
+  final Color fg, accent;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final rect = Rect.fromCenter(center: Offset(size.width / 2, size.height * .78), width: size.width * .95, height: size.height * 1.25);
-    final paint = Paint()
+    final c = size.center(Offset.zero);
+    final outer = math.min(size.width, size.height) / 2 - 4;
+    final inner = outer - 32;
+    // duara la nje la vistari
+    final dash = Paint()
       ..color = fg.withValues(alpha: .22)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.4;
-    // Tao la vistari (dashed) kutoka kushoto kwenda kulia, juu ya vocha.
-    const dashes = 34;
-    for (var i = 0; i < dashes; i++) {
-      final start = math.pi + i * math.pi / dashes;
-      canvas.drawArc(rect, start, math.pi / dashes * .55, false, paint);
+    const n = 56;
+    for (var i = 0; i < n; i++) {
+      canvas.drawArc(Rect.fromCircle(center: c, radius: outer), i * 2 * math.pi / n, math.pi / n * .9, false, dash);
     }
-  }
-
-  @override
-  bool shouldRepaint(_ArcPainter old) => old.fg != fg;
-}
-
-class _Ticket extends StatelessWidget {
-  const _Ticket({required this.place, required this.code, required this.price, required this.time, this.faded = false});
-
-  final String place;
-  final String code;
-  final String price;
-  final String time;
-  final bool faded;
-
-  @override
-  Widget build(BuildContext context) {
-    return Opacity(
-      opacity: 1,
-      child: Container(
-        width: 236,
-        padding: const EdgeInsets.fromLTRB(18, 14, 18, 16),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(22),
-          color: Brand.dark ? const Color(0xE6151B26) : const Color(0xF2FFFFFF),
-          border: Border.all(color: Brand.fg.withValues(alpha: Brand.dark ? .1 : .08)),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: Brand.dark ? .45 : .1),
-              blurRadius: 30,
-              offset: const Offset(0, 16),
-              spreadRadius: -8,
-            ),
-          ],
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Text(place, style: TextStyle(color: Brand.muted, fontSize: 11)),
-                const Spacer(),
-                Text('JamiiLite', style: TextStyle(color: Brand.muted, fontSize: 11)),
-              ],
-            ),
-            const SizedBox(height: 10),
-            Text(code, style: headline.copyWith(fontSize: 24, color: Brand.text, letterSpacing: .5)),
-            Text('Voucher · WiFi', style: TextStyle(color: Brand.muted, fontSize: 11)),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                Container(
-                  width: 7,
-                  height: 7,
-                  decoration: BoxDecoration(shape: BoxShape.circle, color: Brand.green),
-                ),
-                const SizedBox(width: 6),
-                Text(time, style: TextStyle(color: Brand.text2, fontSize: 12)),
-                const Spacer(),
-                Text(price, style: headline.copyWith(fontSize: 18, color: Brand.text)),
-              ],
-            ),
-          ],
-        ),
-      ),
+    // pete nyembamba ya rangi ya chapa
+    canvas.drawCircle(
+      c,
+      inner,
+      Paint()
+        ..color = accent.withValues(alpha: .22)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1,
     );
+    // nukta inayozunguka kwenye pete ya ndani
+    final a = t * 2 * math.pi - math.pi / 8;
+    final o = c + Offset(math.cos(a), math.sin(a)) * inner;
+    canvas.drawCircle(o, 10, Paint()..color = accent.withValues(alpha: .18));
+    canvas.drawCircle(o, 4, Paint()..color = accent);
   }
+
+  @override
+  bool shouldRepaint(_OrbitPainter old) => old.t != t || old.accent != accent || old.fg != fg;
 }
 
 class _LangPill extends StatelessWidget {
